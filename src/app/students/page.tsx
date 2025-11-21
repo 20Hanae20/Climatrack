@@ -53,7 +53,9 @@ interface PaginationInfo {
 
 export default function StudentsPage() {
   const { toast } = useToast()
+  const [role, setRole] = useState<'student' | 'trainer'>('student')
   const [students, setStudents] = useState<Student[]>([])
+  const [trainers, setTrainers] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [pagination, setPagination] = useState<PaginationInfo>({
@@ -77,6 +79,10 @@ export default function StudentsPage() {
   useEffect(() => {
     setIsLoading(true)
     const timer = setTimeout(() => {
+      const mockTrainers = [
+        { id: 't1', firstName: 'Marc', lastName: 'Guilbert', email: 'marc.guilbert@ista-ntic.ma', department: 'Informatique', createdAt: '2024-01-10T09:00:00Z' },
+        { id: 't2', firstName: 'Anne', lastName: 'Moreau', email: 'anne.moreau@ista-ntic.ma', department: 'Mathématiques', createdAt: '2024-02-05T11:20:00Z' }
+      ]
       const mockStudents: Student[] = [
         {
           id: '1',
@@ -131,6 +137,7 @@ export default function StudentsPage() {
       ]
 
       setStudents(mockStudents)
+      setTrainers(mockTrainers)
       setPagination({
         page: 1,
         limit: 10,
@@ -148,6 +155,15 @@ export default function StudentsPage() {
     student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
     student.studentId.toLowerCase().includes(searchTerm.toLowerCase())
   )
+
+  const filteredTrainers = trainers.filter(trainer =>
+    trainer.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    trainer.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    trainer.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (trainer.department || '').toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
+  const displayedItems = role === 'student' ? filteredStudents : filteredTrainers
 
   const handleAddStudent = () => {
     setEditingStudent(null)
@@ -412,10 +428,21 @@ export default function StudentsPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="w-5 h-5" />
-            Liste des Étudiants
+            Gestion des Utilisateurs
           </CardTitle>
           <CardDescription>
-            {filteredStudents.length} étudiant(s) trouvé(s)
+            <div className="flex items-center gap-3">
+              <div>{displayedItems.length} résultat(s)</div>
+              <Select onValueChange={(v) => setRole(v as 'student' | 'trainer')} defaultValue="student">
+                <SelectTrigger className="w-36">
+                  <SelectValue placeholder="Choisir" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="student">Stagiaire</SelectItem>
+                  <SelectItem value="trainer">Formateur</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -433,7 +460,7 @@ export default function StudentsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredStudents.map((student, index) => {
+                {displayedItems.map((student: any, index: number) => {
                   const stats = getAttendanceStats(student.id)
                   return (
                     <TableRow 
@@ -448,7 +475,7 @@ export default function StudentsPage() {
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="font-medium">{student.studentId}</TableCell>
+                      <TableCell className="font-medium">{role === 'student' ? student.studentId : (student.id)}</TableCell>
                       <TableCell>{student.firstName} {student.lastName}</TableCell>
                       <TableCell>{student.email}</TableCell>
                       <TableCell>
@@ -460,7 +487,11 @@ export default function StudentsPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge className="bg-green-100 text-green-800">Actif</Badge>
+                        {role === 'student' ? (
+                          <Badge className="bg-green-100 text-green-800">Actif</Badge>
+                        ) : (
+                          <Badge className="bg-blue-100 text-blue-800">{student.department || 'N/A'}</Badge>
+                        )}
                       </TableCell>
                       <TableCell>
                         <div className="flex gap-2">
@@ -475,7 +506,7 @@ export default function StudentsPage() {
                           <Button 
                             variant="ghost" 
                             size="sm"
-                            onClick={() => handleEditStudent(student)}
+                            onClick={() => handleEditStudent(role === 'student' ? student : null)}
                             className="transform transition-all hover:scale-110 hover:bg-purple-100 hover:text-purple-600"
                             title="Modifier"
                           >
