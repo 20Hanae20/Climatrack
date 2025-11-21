@@ -147,7 +147,13 @@ export default function AdminDashboard() {
     }, 200);
 
     return () => clearTimeout(t);
-  }, [searchScheduleTerm, searchAbsentTerm, searchDate, absentTeachers, scheduleItems]);
+  }, [
+    searchScheduleTerm,
+    searchAbsentTerm,
+    searchDate,
+    absentTeachers,
+    scheduleItems,
+  ]);
 
   const loadAbsentTeachers = () => {
     // Charger depuis localStorage si disponible, sinon utiliser les données mock
@@ -378,23 +384,29 @@ export default function AdminDashboard() {
   };
 
   const handleDeleteAbsentTeacher = (id: string) => {
-    if (!confirm('Confirmer la suppression du professeur absent ?')) return
+    if (!confirm("Confirmer la suppression du professeur absent ?")) return;
     setAbsentTeachers((prev) => {
       const updated = prev.filter((teacher) => teacher.id !== id);
       localStorage.setItem("absentTeachers", JSON.stringify(updated));
       return updated;
     });
-    toast({ title: "Professeur absent supprimé", description: "Le professeur absent a été supprimé de la liste." });
+    toast({
+      title: "Professeur absent supprimé",
+      description: "Le professeur absent a été supprimé de la liste.",
+    });
   };
 
   const handleDeleteScheduleItem = (id: string) => {
-    if (!confirm('Confirmer la suppression de cette séance ?')) return
+    if (!confirm("Confirmer la suppression de cette séance ?")) return;
     setScheduleItems((prev) => {
       const updated = prev.filter((item) => item.id !== id);
       localStorage.setItem("scheduleItems", JSON.stringify(updated));
       return updated;
     });
-    toast({ title: "Séance supprimée", description: "La séance a été supprimée de l'emploi du temps." });
+    toast({
+      title: "Séance supprimée",
+      description: "La séance a été supprimée de l'emploi du temps.",
+    });
   };
 
   // --- Inline edit handlers for absent teachers ---
@@ -406,8 +418,12 @@ export default function AdminDashboard() {
   const handleSaveAbsentEdit = (id: string) => {
     // validation before save
     if (!editingAbsentData.name || !editingAbsentData.date) {
-      toast({ title: 'Erreur', description: 'Le nom et la date sont requis.', variant: 'destructive' })
-      return
+      toast({
+        title: "Erreur",
+        description: "Le nom et la date sont requis.",
+        variant: "destructive",
+      });
+      return;
     }
     setAbsentTeachers((prev) => {
       const updated = prev.map((t) =>
@@ -440,8 +456,12 @@ export default function AdminDashboard() {
   const handleSaveScheduleEdit = (id: string) => {
     // minimal validation
     if (!editingScheduleData.course || !editingScheduleData.teacher) {
-      toast({ title: 'Erreur', description: 'Le cours et le professeur sont requis.', variant: 'destructive' })
-      return
+      toast({
+        title: "Erreur",
+        description: "Le cours et le professeur sont requis.",
+        variant: "destructive",
+      });
+      return;
     }
     setScheduleItems((prev) => {
       const updated = prev.map((s) =>
@@ -602,9 +622,16 @@ export default function AdminDashboard() {
                   onChange={(e) => setSearchScheduleTerm(e.target.value)}
                   className="w-full sm:w-64"
                 />
-                <Button variant="ghost" onClick={() => setSearchScheduleTerm('')}>Effacer</Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => setSearchScheduleTerm("")}
+                >
+                  Effacer
+                </Button>
               </div>
-              <Badge className="hidden sm:block">{filteredScheduleItems.length} résultats</Badge>
+              <Badge className="hidden sm:block">
+                {filteredScheduleItems.length} résultats
+              </Badge>
             </div>
             <div className="p-4 bg-gray-50 border-b flex justify-between items-center">
               <h3 className="font-semibold">Emploi du Temps Importé</h3>
@@ -909,10 +936,25 @@ export default function AdminDashboard() {
                   className="w-full sm:w-64"
                 />
                 <Label className="text-sm">Date :</Label>
-                <Input type="date" value={searchDate} onChange={(e) => setSearchDate(e.target.value)} className="w-auto" />
-                <Button variant="ghost" onClick={() => { setSearchAbsentTerm(''); setSearchDate('') }}>Effacer</Button>
+                <Input
+                  type="date"
+                  value={searchDate}
+                  onChange={(e) => setSearchDate(e.target.value)}
+                  className="w-auto"
+                />
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setSearchAbsentTerm("");
+                    setSearchDate("");
+                  }}
+                >
+                  Effacer
+                </Button>
               </div>
-              <Badge className="hidden sm:block">{filteredAbsentTeachers.length} résultats</Badge>
+              <Badge className="hidden sm:block">
+                {filteredAbsentTeachers.length} résultats
+              </Badge>
             </div>
             <Table>
               <TableHeader>
