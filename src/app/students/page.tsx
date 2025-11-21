@@ -65,12 +65,13 @@ export default function StudentsPage() {
     pages: 0
   })
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const [editingStudent, setEditingStudent] = useState<Student | null>(null)
+  const [editingStudent, setEditingStudent] = useState<any | null>(null)
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
     email: '',
     studentId: '',
+    department: '',
     photoUrl: ''
   })
   const [isLoading, setIsLoading] = useState(true)
@@ -167,24 +168,28 @@ export default function StudentsPage() {
 
   const handleAddStudent = () => {
     setEditingStudent(null)
+    // Prepare an empty form depending on role
     setFormData({
       firstName: '',
       lastName: '',
       email: '',
       studentId: '',
+      department: '',
       photoUrl: ''
     })
     setIsAddDialogOpen(true)
   }
 
-  const handleEditStudent = (student: Student) => {
-    setEditingStudent(student)
+  const handleEditStudent = (user: any) => {
+    if (!user) return
+    setEditingStudent(user)
     setFormData({
-      firstName: student.firstName,
-      lastName: student.lastName,
-      email: student.email,
-      studentId: student.studentId,
-      photoUrl: student.photoUrl || ''
+      firstName: user.firstName || '',
+      lastName: user.lastName || '',
+      email: user.email || '',
+      studentId: user.studentId || '',
+      department: user.department || '',
+      photoUrl: user.photoUrl || ''
     })
     setIsAddDialogOpen(true)
   }
@@ -195,32 +200,38 @@ export default function StudentsPage() {
 
     try {
       await new Promise(resolve => setTimeout(resolve, 1000))
-      
-      if (editingStudent) {
-        // Update existing student
-        const updatedStudents = students.map(student =>
-          student.id === editingStudent.id
-            ? { ...student, ...formData, updatedAt: new Date().toISOString() }
-            : student
-        )
-        setStudents(updatedStudents)
-        toast({
-          title: "Étudiant modifié",
-          description: `${formData.firstName} ${formData.lastName} a été modifié avec succès.`,
-        })
-      } else {
-        // Add new student
-        const newStudent: Student = {
-          id: Date.now().toString(),
-          ...formData,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
+      if (role === 'student') {
+        if (editingStudent) {
+          // Update existing student
+          const updatedStudents = students.map((student) =>
+            student.id === editingStudent.id
+              ? { ...student, ...formData, updatedAt: new Date().toISOString() }
+              : student
+          )
+          setStudents(updatedStudents)
+          toast({ title: 'Étudiant modifié', description: `${formData.firstName} ${formData.lastName} a été modifié avec succès.` })
+        } else {
+          // Add new student
+          const newStudent: Student = {
+            id: Date.now().toString(),
+            ...formData,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          }
+          setStudents([...students, newStudent])
+          toast({ title: 'Étudiant ajouté', description: `${formData.firstName} ${formData.lastName} a été ajouté avec succès.` })
         }
-        setStudents([...students, newStudent])
-        toast({
-          title: "Étudiant ajouté",
-          description: `${formData.firstName} ${formData.lastName} a été ajouté avec succès.`,
-        })
+      } else {
+        // trainer
+        if (editingStudent) {
+          const updated = trainers.map((t) => t.id === editingStudent.id ? { ...t, ...formData, updatedAt: new Date().toISOString() } : t)
+          setTrainers(updated)
+          toast({ title: 'Formateur modifié', description: `${formData.firstName} ${formData.lastName} modifié.` })
+        } else {
+          const newTrainer = { id: Date.now().toString(), ...formData, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+          setTrainers([...trainers, newTrainer])
+          toast({ title: 'Formateur ajouté', description: `${formData.firstName} ${formData.lastName} ajouté.` })
+        }
       }
 
       setIsAddDialogOpen(false)
@@ -243,40 +254,55 @@ export default function StudentsPage() {
     }
   }
 
-  const handleDeleteStudent = async (studentId: string) => {
-    const student = students.find(s => s.id === studentId)
-    if (confirm(`Êtes-vous sûr de vouloir supprimer ${student?.firstName} ${student?.lastName} ?`)) {
-      setStudents(students.filter(student => student.id !== studentId))
-      toast({
-        title: "Étudiant supprimé",
-        description: `${student?.firstName} ${student?.lastName} a été supprimé avec succès.`,
-      })
+  const handleDeleteStudent = async (id: string) => {
+    if (role === 'student') {
+      const student = students.find((s) => s.id === id)
+      if (!confirm(`Êtes-vous sûr de vouloir supprimer ${student?.firstName} ${student?.lastName} ?`)) return
+      setStudents(students.filter((student) => student.id !== id))
+      toast({ title: 'Étudiant supprimé', description: `${student?.firstName} ${student?.lastName} a été supprimé.` })
+    } else {
+      const trainer = trainers.find((t) => t.id === id)
+      if (!confirm(`Êtes-vous sûr de vouloir supprimer ${trainer?.firstName} ${trainer?.lastName} ?`)) return
+      setTrainers(trainers.filter((t) => t.id !== id))
+      toast({ title: 'Formateur supprimé', description: `${trainer?.firstName} ${trainer?.lastName} a été supprimé.` })
     }
   }
 
   const exportToCSV = () => {
-    const csvContent = [
-      ['ID Étudiant', 'Prénom', 'Nom', 'Email', 'Date de création'],
-      ...students.map(student => [
-        student.studentId,
-        student.firstName,
-        student.lastName,
-        student.email,
-        new Date(student.createdAt).toLocaleDateString('fr-FR')
-      ])
-    ].map(row => row.join(',')).join('\n')
+    if (role === 'student') {
+      const csvContent = [
+        ['ID Étudiant', 'Prénom', 'Nom', 'Email', 'Date de création'],
+        ...students.map((student) => [
+          student.studentId,
+          student.firstName,
+          student.lastName,
+          student.email,
+          new Date(student.createdAt).toLocaleDateString('fr-FR'),
+        ])
+      ].map((row) => row.join(',')).join('\n')
 
-    const blob = new Blob([csvContent], { type: 'text/csv' })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'etudiants.csv'
-    a.click()
-    window.URL.revokeObjectURL(url)
-    toast({
-      title: "Export réussi",
-      description: "Le fichier CSV a été téléchargé avec succès.",
-    })
+      const blob = new Blob([csvContent], { type: 'text/csv' })
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'etudiants.csv'
+      a.click()
+      window.URL.revokeObjectURL(url)
+      toast({ title: 'Export réussi', description: 'Le fichier CSV a été téléchargé.' })
+    } else {
+      const csvContent = [
+        ['ID Formateur', 'Prénom', 'Nom', 'Email', 'Département', 'Date de création'],
+        ...trainers.map((t) => [t.id, t.firstName, t.lastName, t.email, t.department || '', new Date(t.createdAt).toLocaleDateString('fr-FR')])
+      ].map((row) => row.join(',')).join('\n')
+      const blob = new Blob([csvContent], { type: 'text/csv' })
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'formateurs.csv'
+      a.click()
+      window.URL.revokeObjectURL(url)
+      toast({ title: 'Export réussi', description: 'Le fichier CSV a été téléchargé.' })
+    }
   }
 
   const getAttendanceStats = (studentId: string) => {
