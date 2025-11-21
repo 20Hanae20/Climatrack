@@ -40,7 +40,7 @@ Une application complète de gestion de présence scolaire avec reconnaissance f
 - **Langage**: TypeScript 5
 - **Styling**: Tailwind CSS 4
 - **UI Components**: shadcn/ui
-- **Database**: Prisma ORM avec SQLite
+- **Database**: MongoDB avec Mongoose
 - **Authentication**: NextAuth.js v4
 - **State Management**: Zustand
 - **Real-time**: Socket.io
@@ -65,8 +65,8 @@ src/
 │   ├── layout/           # Layout components
 │   └── ui/               # shadcn/ui components
 └── lib/
-    ├── db.ts             # Prisma client
-    └── utils.ts          # Utilitaires
+   ├── db.ts             # Mongoose connection helper
+   └── utils.ts          # Utilitaires
 ```
 
 ## 🚀 Installation et Démarrage
@@ -84,7 +84,8 @@ src/
 
 3. **Configurer la base de données**
    ```bash
-   npm run db:push
+   export MONGODB_URI="mongodb://localhost:27017/school-management"
+   npm run db:seed
    ```
 
 4. **Démarrer le serveur de développement**
@@ -124,7 +125,7 @@ src/
 
 ### Variables d'Environnement
 ```env
-DATABASE_URL="file:./dev.db"
+MONGODB_URI="mongodb://localhost:27017/school-management"
 NEXTAUTH_SECRET="your-secret-key"
 NEXTAUTH_URL="http://localhost:3000"
 ```

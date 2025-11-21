@@ -42,7 +42,12 @@ export async function registerUser(payload: RegisterPayload) {
   }
 
   // Create user
-  const user = await User.create({ firstName, lastName, email, passwordHash, role, photoUrl });
+  const created = await User.create({ firstName, lastName, email, passwordHash, role, photoUrl });
+
+  // sanitize user object for returning (remove sensitive fields)
+  const user = created.toObject ? created.toObject() : { ...created };
+  if (user.passwordHash) delete user.passwordHash;
+  if (user.__v) delete user.__v;
 
   // Create role-specific profile
   if (role === 'STUDENT') {
@@ -86,6 +91,10 @@ export async function loginUser(payload: LoginPayload) {
     email: (user as any).email,
     role: (user as any).role as 'STUDENT' | 'TRAINER' | 'ADMIN',
   } as JWTPayload & Record<string, string>);
+
+  // remove sensitive fields before returning
+  if ((user as any).passwordHash) delete (user as any).passwordHash;
+  if ((user as any).__v) delete (user as any).__v;
 
   await setTokenCookie(token);
 

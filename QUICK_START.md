@@ -15,11 +15,11 @@ npm install bcryptjs @types/bcryptjs
 ## 2️⃣ Configuration BD (1 minute)
 
 ```bash
-# Synchroniser la BD
-npm run db:push
+# Set your MongoDB connection string (default used by project is mongodb://localhost:27017/school-management)
+export MONGODB_URI="mongodb://localhost:27017/school-management"
 
-# Générer le client Prisma
-npm run db:generate
+# Seed local MongoDB (creates demo users/courses)
+npm run db:seed
 ```
 
 ## 3️⃣ Démarrer l'app (1 minute)
@@ -103,8 +103,10 @@ npm install bcryptjs @types/bcryptjs --save-dev
 
 ### Erreur: "Database connection failed"
 ```bash
-npm run db:push
-npm run db:generate
+# Ensure MONGODB_URI is set and MongoDB is running
+echo $MONGODB_URI
+# Or run the seed script to create demo data
+npm run db:seed
 ```
 
 ### Port 3000 déjà utilisé
@@ -113,8 +115,12 @@ npm run dev -- -p 3001
 ```
 
 ### Réinitialiser la BD
+For MongoDB, drop and reseed the database or use your MongoDB tools (e.g., `mongosh`).
+
 ```bash
-npm run db:reset
+# Example: drop database and reseed
+# mongosh "$MONGODB_URI" --eval "db.dropDatabase()"
+npm run db:seed
 ```
 
 ---
@@ -126,9 +132,9 @@ Frontend (Next.js/React)
        ↓
 API Routes (Next.js)
        ↓
-Prisma ORM
+Mongoose models
        ↓
-SQLite Database
+MongoDB
 ```
 
 ## 🔐 Sécurité
@@ -147,7 +153,7 @@ SQLite Database
 |----------|--------|
 | API Endpoints | 15+ |
 | Pages Next.js | 12+ |
-| Models Prisma | 10 |
+| Mongoose Models | 10 |
 | Fichiers créés | 30+ |
 | Lignes de code | 5000+ |
 | Langues | TypeScript, SQL |
