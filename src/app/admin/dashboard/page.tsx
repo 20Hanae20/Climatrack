@@ -147,7 +147,7 @@ export default function AdminDashboard() {
     }, 200);
 
     return () => clearTimeout(t);
-  }, [searchTerm, searchDate, absentTeachers, scheduleItems]);
+  }, [searchScheduleTerm, searchAbsentTerm, searchDate, absentTeachers, scheduleItems]);
 
   const loadAbsentTeachers = () => {
     // Charger depuis localStorage si disponible, sinon utiliser les données mock
@@ -481,42 +481,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Search and date filters (separate per table) */}
-      <div className="flex flex-col md:flex-row gap-3 items-start md:items-center justify-between">
-        <div className="flex flex-col sm:flex-row items-center gap-2 w-full md:w-1/2">
-          <Input
-            placeholder="Rechercher emplois (cours, prof, salle...)"
-            value={searchScheduleTerm}
-            onChange={(e) => setSearchScheduleTerm(e.target.value)}
-            className="w-full sm:w-80"
-          />
-          <Input
-            placeholder="Rechercher absences (nom, département...)"
-            value={searchAbsentTerm}
-            onChange={(e) => setSearchAbsentTerm(e.target.value)}
-            className="w-full sm:w-80"
-          />
-        </div>
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          <Label className="text-sm">Filtrer par date (absences) :</Label>
-          <Input
-            type="date"
-            value={searchDate}
-            onChange={(e) => setSearchDate(e.target.value)}
-            className="w-auto"
-          />
-          <Button
-            variant="ghost"
-            onClick={() => {
-              setSearchScheduleTerm('')
-              setSearchAbsentTerm('')
-              setSearchDate('')
-            }}
-          >
-            Effacer
-          </Button>
-        </div>
-      </div>
+      {/* page controls (search moved into each table) */}
 
       {/* Statistics Card */}
       <Card className="transform transition-all hover:shadow-xl animate-in slide-in-from-bottom delay-100">
@@ -628,6 +593,19 @@ export default function AdminDashboard() {
 
           {/* Liste des séances importées */}
           <div className="rounded-md border">
+            {/* Schedule table controls */}
+            <div className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Input
+                  placeholder="Rechercher emplois (cours, prof, salle...)"
+                  value={searchScheduleTerm}
+                  onChange={(e) => setSearchScheduleTerm(e.target.value)}
+                  className="w-full sm:w-64"
+                />
+                <Button variant="ghost" onClick={() => setSearchScheduleTerm('')}>Effacer</Button>
+              </div>
+              <Badge className="hidden sm:block">{filteredScheduleItems.length} résultats</Badge>
+            </div>
             <div className="p-4 bg-gray-50 border-b flex justify-between items-center">
               <h3 className="font-semibold">Emploi du Temps Importé</h3>
               <Badge>{scheduleItems.length} séances</Badge>
@@ -921,6 +899,21 @@ export default function AdminDashboard() {
 
           {/* Liste des professeurs absents */}
           <div className="rounded-md border">
+            {/* Absent teachers controls */}
+            <div className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <Input
+                  placeholder="Rechercher absences (nom, département...)"
+                  value={searchAbsentTerm}
+                  onChange={(e) => setSearchAbsentTerm(e.target.value)}
+                  className="w-full sm:w-64"
+                />
+                <Label className="text-sm">Date :</Label>
+                <Input type="date" value={searchDate} onChange={(e) => setSearchDate(e.target.value)} className="w-auto" />
+                <Button variant="ghost" onClick={() => { setSearchAbsentTerm(''); setSearchDate('') }}>Effacer</Button>
+              </div>
+              <Badge className="hidden sm:block">{filteredAbsentTeachers.length} résultats</Badge>
+            </div>
             <Table>
               <TableHeader>
                 <TableRow>
