@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { connectDB } from '@/lib/db';
+import Schedule from '@/models/Schedule';
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,20 +24,13 @@ export async function POST(request: NextRequest) {
     // 3. Parse and validate the extracted data
     // 4. Store in database
 
-    const schedule = await db.schedule.create({
-      data: {
-        fileName: file.name,
-        fileType,
-        fileUrl: `data:application/${fileType};base64,${base64}`,
-        uploadedBy: "admin", // Should be from auth context
-        extractedData: JSON.stringify({
-          // Simulated extracted data
-          courses: [],
-          trainers: [],
-          groups: [],
-          modules: [],
-        }),
-      },
+    await connectDB();
+    const schedule = await Schedule.create({
+      fileName: file.name,
+      fileType,
+      fileUrl: `data:application/${fileType};base64,${base64}`,
+      uploadedBy: 'admin',
+      extractedData: JSON.stringify({ courses: [], trainers: [], groups: [], modules: [] }),
     });
 
     return NextResponse.json(
@@ -56,9 +50,8 @@ export async function POST(request: NextRequest) {
 
 export async function GET() {
   try {
-    const schedules = await db.schedule.findMany({
-      orderBy: { createdAt: "desc" },
-    });
+    await connectDB();
+    const schedules = await Schedule.find().sort({ createdAt: -1 }).lean();
 
     return NextResponse.json({
       success: true,

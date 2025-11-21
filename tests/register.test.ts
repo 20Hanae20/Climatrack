@@ -1,10 +1,8 @@
 
 import { POST } from '../src/app/api/auth/register/route';
-import { PrismaClient } from '@prisma/client';
 import { NextRequest } from 'next/server';
-import { setTokenCookie, createToken } from '../src/lib/auth';
-
-const prisma = new PrismaClient();
+import { connectDB } from '../src/lib/db';
+import User from '../src/models/User';
 
 jest.mock('../src/lib/auth', () => ({
   setTokenCookie: jest.fn(),
@@ -12,10 +10,12 @@ jest.mock('../src/lib/auth', () => ({
 }));
 
 describe('POST /api/auth/register', () => {
+  beforeAll(async () => {
+    await connectDB();
+  });
+
   afterEach(async () => {
-    await prisma.user.deleteMany({
-      where: { email: 'test@example.com' },
-    });
+    await User.deleteMany({ email: 'test@example.com' });
   });
 
   it('should register a new user with a photo', async () => {
@@ -39,10 +39,7 @@ describe('POST /api/auth/register', () => {
     expect(response.status).toBe(200);
     expect(user).toHaveProperty('id');
 
-    const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-    });
-
+    const dbUser = await User.findById(user.id).lean();
     expect(dbUser).toHaveProperty('photoUrl');
     expect(dbUser?.photoUrl).toContain('data:image/jpeg;base64,');
   });

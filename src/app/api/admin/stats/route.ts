@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { connectDB } from '@/lib/db';
+import Student from '@/models/Student';
+import Trainer from '@/models/Trainer';
+import Course from '@/models/Course';
+import Attendance from '@/models/Attendance';
 
 export async function GET() {
   try {
+    await connectDB();
     const [students, trainers, courses, attendances] = await Promise.all([
-      db.student.count(),
-      db.trainer.count(),
-      db.course.count(),
-      db.attendance.count(),
+      Student.countDocuments(),
+      Trainer.countDocuments(),
+      Course.countDocuments(),
+      Attendance.countDocuments(),
     ]);
 
     return NextResponse.json({

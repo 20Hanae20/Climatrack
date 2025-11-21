@@ -1,7 +1,8 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { verifyPassword } from './password';
-import { db } from './db';
+import { connectDB } from './db';
+import User from '@/models/User';
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -18,17 +19,18 @@ export const authOptions: NextAuthOptions = {
         // Restrict emails to OFPPT/ISTA domains
         if (!/(?:@ofppt\.ma|@ista\.ac\.ma)$/.test(email)) return null;
 
-        const user = await db.user.findUnique({ where: { email } });
+        await connectDB();
+        const user = await User.findOne({ email }).lean();
         if (!user) return null;
 
-        const ok = await verifyPassword(credentials.password, user.passwordHash);
+        const ok = await verifyPassword(credentials.password, (user as any).passwordHash);
         if (!ok) return null;
 
         return {
-          id: user.id,
-          name: `${user.firstName} ${user.lastName}`,
-          email: user.email,
-          role: user.role,
+          id: (user as any)._id?.toString() || (user as any).id,
+          name: `${(user as any).firstName} ${(user as any).lastName}`,
+          email: (user as any).email,
+          role: (user as any).role,
         } as any;
       },
     }),

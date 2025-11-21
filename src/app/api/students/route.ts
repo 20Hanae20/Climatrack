@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { connectDB } from '@/lib/db'
+import Student from '@/models/Student'
+import User from '@/models/User'
+import CourseEnrollment from '@/models/CourseEnrollment'
+import Attendance from '@/models/Attendance'
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,50 +14,47 @@ export async function GET(request: NextRequest) {
 
     const skip = (page - 1) * limit
 
-    const where = search
-      ? {
-          OR: [
-            { firstName: { contains: search, mode: 'insensitive' as const } },
-            { lastName: { contains: search, mode: 'insensitive' as const } },
-            { email: { contains: search, mode: 'insensitive' as const } },
-            { studentId: { contains: search, mode: 'insensitive' as const } }
-          ]
-        }
-      : {}
+    await connectDB()
 
-    const [students, total] = await Promise.all([
-      db.student.findMany({
-        where,
-        skip,
-        take: limit,
-        include: {
-          attendances: {
-            take: 5,
-            orderBy: { date: 'desc' }
-          },
-          courseEnrollments: {
-            include: {
-              course: {
-                include: {
-                  teacher: true
-                }
-              }
-            }
-          }
-        },
-        orderBy: { lastName: 'asc' }
-      }),
-      db.student.count({ where })
-    ])
+    const query: any = {}
+    if (search) {
+      query.$or = [
+        { "_id": search },
+        { enrollmentId: { $regex: search, $options: 'i' } },
+      ]
+    }
+
+    const total = await Student.countDocuments(query)
+    const students = await Student.find(query)
+      .skip(skip)
+      .limit(limit)
+      .sort({ lastName: 1 })
+      .lean()
+
+    // populate attendances and enrollments for each student
+    const studentIds = students.map((s) => s._id)
+    const attendances = await Attendance.find({ studentId: { $in: studentIds } })
+      .sort({ date: -1 })
+      .limit(5)
+      .lean()
+
+    const enrollments = await CourseEnrollment.find({ studentId: { $in: studentIds } }).lean()
+
+    // attach small lists to students
+    const studentsWithRelations = students.map((s) => ({
+      ...s,
+      attendances: attendances.filter(a => a.studentId.toString() === s._id.toString()),
+      courseEnrollments: enrollments.filter(e => e.studentId.toString() === s._id.toString()),
+    }))
 
     return NextResponse.json({
-      students,
+      students: studentsWithRelations,
       pagination: {
         page,
         limit,
         total,
-        pages: Math.ceil(total / limit)
-      }
+        pages: Math.ceil(total / limit),
+      },
     })
   } catch (error) {
     console.error('Error fetching students:', error)
@@ -76,16 +77,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Check if student with same email or studentId already exists
-    const existingStudent = await db.student.findFirst({
-      where: {
-        OR: [
-          { email },
-          { studentId }
-        ]
-      }
-    })
+    await connectDB()
 
+    // Check if student with same enrollmentId already exists
+    const existingStudent = await Student.findOne({ $or: [{ enrollmentId: studentId }, { email }] })
     if (existingStudent) {
       return NextResponse.json(
         { error: 'Student with this email or student ID already exists' },
@@ -93,25 +88,15 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const student = await db.student.create({
-      data: {
-        firstName,
-        lastName,
-        email,
-        studentId,
-        photoUrl
-      },
-      include: {
-        attendances: true,
-        courseEnrollments: {
-          include: {
-            course: true
-          }
-        }
-      }
+    const newStudent = await Student.create({
+      enrollmentId: studentId,
+      userId: undefined,
+      group: undefined,
+      createdAt: new Date(),
+      updatedAt: new Date(),
     })
 
-    return NextResponse.json(student, { status: 201 })
+    return NextResponse.json(newStudent, { status: 201 })
   } catch (error) {
     console.error('Error creating student:', error)
     return NextResponse.json(

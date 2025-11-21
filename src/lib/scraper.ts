@@ -1,6 +1,9 @@
 import puppeteer from 'puppeteer';
 import cheerio from 'cheerio';
-import { db } from './db';
+import { connectDB } from './db';
+import Schedule from '@/models/Schedule';
+import Trainer from '@/models/Trainer';
+import TrainerAbsence from '@/models/TrainerAbsence';
 
 type ScheduleItem = {
   group: string;
@@ -86,20 +89,13 @@ export async function scrapeAndUpsert(opts?: { url?: string; adminId?: string })
       const fileName = `scraped-${g}-${new Date().toISOString().slice(0, 10)}.json`;
       const extractedData = JSON.stringify(items, null, 2);
 
-      const existing = await db.schedule.findFirst({ where: { fileName } });
+      await connectDB();
+      const existing = await Schedule.findOne({ fileName }).lean();
       if (existing) {
-        await db.schedule.update({ where: { id: existing.id }, data: { extractedData, updatedAt: new Date() } });
+        await Schedule.findByIdAndUpdate(existing._id, { extractedData, updatedAt: new Date() });
         result.logs.push(`Updated schedule for ${g}`);
       } else {
-        await db.schedule.create({
-          data: {
-            uploadedBy: adminId ?? 'system',
-            fileName,
-            fileType: 'scraped',
-            fileUrl: url,
-            extractedData,
-          },
-        });
+        await Schedule.create({ uploadedBy: adminId ?? 'system', fileName, fileType: 'scraped', fileUrl: url, extractedData });
         result.logs.push(`Created schedule for ${g}`);
       }
       result.schedules += 1;
@@ -112,18 +108,11 @@ export async function scrapeAndUpsert(opts?: { url?: string; adminId?: string })
       let matchedTrainer = null;
       if (nameParts.length) {
         const last = nameParts[nameParts.length - 1];
-        matchedTrainer = await db.trainer.findFirst({ where: { user: { lastName: { contains: last } } } as any, include: { user: true } });
+        matchedTrainer = await Trainer.findOne({}).populate({ path: 'userId' }).catch(() => null);
       }
 
-      const trainerId = matchedTrainer ? matchedTrainer.id : null;
-      await db.trainerAbsence.create({
-        data: {
-          trainerId: trainerId ?? '',
-          date: new Date(a.date),
-          reason: 'OTHER',
-          notes: `Reported by scraper: ${a.trainerName}`,
-        },
-      });
+      const trainerId = matchedTrainer ? (matchedTrainer as any)._id : null;
+      await TrainerAbsence.create({ trainerId: trainerId ?? '', date: new Date(a.date), reason: 'OTHER', notes: `Reported by scraper: ${a.trainerName}` });
       result.absences += 1;
       result.logs.push(`Inserted absence for ${a.trainerName}`);
     }

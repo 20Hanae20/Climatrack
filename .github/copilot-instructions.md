@@ -8,9 +8,9 @@ Objective
 
 Quick facts
 
-- Stack: Next.js (App Router) + TypeScript, Tailwind/shadcn UI, Prisma (SQLite in dev)
+- Stack: Next.js (App Router) + TypeScript, Tailwind/shadcn UI, MongoDB + Mongoose (MongoDB in dev)
 - App code: `src/app` (pages + API routes)
-- Prisma schema: `prisma/schema.prisma` (DB models)
+- Mongoose models: `src/models/*` (DB models)
 - Shared libs: `src/lib` (e.g., `auth.ts`, `password.ts`, `db.ts`, `auth-service.ts`)
 - UI components: `src/components` and `src/components/ui` (shadcn components)
 
@@ -18,18 +18,17 @@ Big-picture architecture (what to know)
 
 - Frontend and backend live in the same Next.js repo using App Router. UI pages are under `src/app/*`; API endpoints are under `src/app/api/*` and use `route.ts` files.
 - Authentication: JWTs + HttpOnly cookies. See `src/lib/auth.ts`, `src/lib/password.ts`, and `src/app/api/auth/*` routes.
-- Database: Prisma is the source of truth. Use Prisma commands to sync/generate the client. See `prisma/schema.prisma` and `src/lib/db.ts`.
+-- Database: MongoDB is the source of truth and Mongoose is used for models. Set `MONGODB_URI` to your MongoDB connection string. See `src/lib/db.ts` and `src/models`.
 - Real-time / integrations: Socket usage exists in `src/lib/socket.ts` and chatbot component(s) in `src/components/ChatbotComponent.tsx`.
 - Face recognition: UI pages and flows for facial check-in live under `src/app/recognition` and student dashboard pages — camera capture → canvas → API call → attendance record.
 
-Critical developer workflows (concrete commands)
+
+-- Critical developer workflows (concrete commands)
 
 - Install: `npm install`
-- DB sync & client: `npm run db:push` then `npm run db:generate` (or `npx prisma generate`)
+- Seed local MongoDB: `npm run db:seed` (runs `scripts/seed-mongo.ts`)
 - Dev server: `npm run dev` (default port 3000)
 - Build & start (prod): `npm run build` then `npm start`
-- Reset DB (dev): `npm run db:reset`
-- Prisma GUI: `npx prisma studio`
 - Useful troubleshooting commands in `COMMANDS_REFERENCE.md` and `QUICK_START.md` — consult them for error recipes.
 
 Project-specific conventions & patterns
@@ -58,7 +57,7 @@ Examples (where to look)
 
 - Auth endpoints & logic: `src/app/api/auth/*`, `src/lib/auth.ts`, `src/lib/auth-service.ts`
 - Attendance + face flow: `src/app/api/attendance/route.ts`, `src/app/recognition/*`, `src/app/dashboard/student/register-photo` and `src/app/dashboard/*/attendance` pages
-- Prisma models: `prisma/schema.prisma` (look for `User`, `Student`, `Trainer`, `Attendance`, `FaceRecognition`)
+-- Mongoose models: `src/models` (look for `User`, `Student`, `Trainer`, `Attendance`, `FaceRecognition`)
 - Commands & workflows: `COMMANDS_REFERENCE.md`, `QUICK_START.md`, `IMPLEMENTATION_GUIDE.md` (these contain exact scripts and troubleshooting tips)
 
 What NOT to change without coordination

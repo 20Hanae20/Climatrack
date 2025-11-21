@@ -6,4 +6,6 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   setupFiles: ['dotenv/config'],
+  setupFilesAfterEnv: ['<rootDir>/jest/setup-mongo.js'],
+  globalTeardown: '<rootDir>/jest/teardown-mongo.js',
 };

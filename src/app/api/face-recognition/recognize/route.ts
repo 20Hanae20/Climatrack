@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { connectDB } from '@/lib/db';
+import FaceRecognition from '@/models/FaceRecognition';
+import Student from '@/models/Student';
 import { authOptions } from '@/lib/auth';
 import { apiRateLimiter } from '@/lib/rateLimiter';
 
@@ -33,7 +35,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Bad Request - provide descriptor array' }, { status: 400 });
     }
 
-    const records = await db.faceRecognition.findMany({ include: { student: { include: { user: true } } } });
+    await connectDB();
+    const records = await FaceRecognition.find().lean();
     let best: { rec: any; dist: number } | null = null;
     for (const r of records) {
       try {
@@ -51,7 +54,11 @@ export async function POST(req: Request) {
     const confidence = Math.max(0, Math.min(100, Math.round((1 - best.dist / maxDistance) * 100)));
     const isValid = best.dist <= maxDistance;
 
-    return NextResponse.json({ ok: true, studentId: matched.studentId, user: matched.student.user, distance: best.dist, confidence, isValid });
+    // load student and user if possible
+    const student = await Student.findOne({ _id: matched.studentId }).populate({ path: 'userId' }).lean().catch(() => null);
+    const user = (student && (student as any).userId) || null;
+
+    return NextResponse.json({ ok: true, studentId: matched.studentId, user, distance: best.dist, confidence, isValid });
   } catch (err: any) {
     return NextResponse.json({ ok: false, error: String(err) }, { status: 500 });
   }

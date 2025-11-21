@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { connectDB } from '@/lib/db'
+import Attendance from '@/models/Attendance'
+import Student from '@/models/Student'
+import Course from '@/models/Course'
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,37 +15,24 @@ export async function GET(request: NextRequest) {
 
     const skip = (page - 1) * limit
 
-    const where: any = {}
+    await connectDB()
 
-    if (courseId) where.courseId = courseId
-    if (studentId) where.studentId = studentId
+    const query: any = {}
+    if (courseId) query.courseId = courseId
+    if (studentId) query.studentId = studentId
     if (date) {
       const startDate = new Date(date)
       const endDate = new Date(date)
       endDate.setDate(endDate.getDate() + 1)
-      where.date = {
-        gte: startDate,
-        lt: endDate
-      }
+      query.date = { $gte: startDate, $lt: endDate }
     }
 
-    const [attendances, total] = await Promise.all([
-      db.attendance.findMany({
-        where,
-        skip,
-        take: limit,
-        include: {
-          student: true,
-          course: {
-            include: {
-              teacher: true
-            }
-          }
-        },
-        orderBy: { date: 'desc' }
-      }),
-      db.attendance.count({ where })
-    ])
+    const total = await Attendance.countDocuments(query)
+    const attendances = await Attendance.find(query)
+      .skip(skip)
+      .limit(limit)
+      .sort({ date: -1 })
+      .lean()
 
     return NextResponse.json({
       attendances,
@@ -50,8 +40,8 @@ export async function GET(request: NextRequest) {
         page,
         limit,
         total,
-        pages: Math.ceil(total / limit)
-      }
+        pages: Math.ceil(total / limit),
+      },
     })
   } catch (error) {
     console.error('Error fetching attendances:', error)
@@ -80,58 +70,33 @@ export async function POST(request: NextRequest) {
     const tomorrow = new Date(today)
     tomorrow.setDate(tomorrow.getDate() + 1)
 
-    const existingAttendance = await db.attendance.findFirst({
-      where: {
-        studentId,
-        courseId,
-        date: {
-          gte: today,
-          lt: tomorrow
-        }
-      }
+    await connectDB()
+
+    const existingAttendance = await Attendance.findOne({
+      studentId,
+      courseId,
+      date: { $gte: today, $lt: tomorrow },
     })
 
     if (existingAttendance) {
-      // Update existing record
-      const updatedAttendance = await db.attendance.update({
-        where: { id: existingAttendance.id },
-        data: {
-          status,
-          method: method || 'MANUAL',
-          checkInTime: status === 'PRESENT' ? new Date() : existingAttendance.checkInTime,
-          notes
-        },
-        include: {
-          student: true,
-          course: {
-            include: {
-              teacher: true
-            }
-          }
-        }
-      })
-
-      return NextResponse.json(updatedAttendance)
+      existingAttendance.status = status
+      existingAttendance.method = method || existingAttendance.method
+      existingAttendance.checkInTime = status === 'PRESENT' ? new Date() : existingAttendance.checkInTime
+      existingAttendance.notes = notes || existingAttendance.notes
+      existingAttendance.updatedAt = new Date()
+      await existingAttendance.save()
+      return NextResponse.json(existingAttendance)
     } else {
-      // Create new record
-      const attendance = await db.attendance.create({
-        data: {
-          studentId,
-          courseId,
-          date: new Date(),
-          status,
-          method: method || 'MANUAL',
-          checkInTime: status === 'PRESENT' ? new Date() : null,
-          notes
-        },
-        include: {
-          student: true,
-          course: {
-            include: {
-              teacher: true
-            }
-          }
-        }
+      const attendance = await Attendance.create({
+        studentId,
+        courseId,
+        date: new Date(),
+        status,
+        method: method || 'MANUAL',
+        checkInTime: status === 'PRESENT' ? new Date() : undefined,
+        notes,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       })
 
       return NextResponse.json(attendance, { status: 201 })
@@ -157,24 +122,14 @@ export async function PUT(request: NextRequest) {
       )
     }
 
-    const attendance = await db.attendance.update({
-      where: { id },
-      data: {
-        status,
-        method,
-        notes,
-        updatedAt: new Date()
-      },
-      include: {
-        student: true,
-        course: {
-          include: {
-            teacher: true
-          }
-        }
-      }
-    })
-
+    await connectDB()
+    const attendance = await Attendance.findById(id)
+    if (!attendance) return NextResponse.json({ error: 'Attendance not found' }, { status: 404 })
+    if (status) attendance.status = status
+    if (method) attendance.method = method
+    if (notes) attendance.notes = notes
+    attendance.updatedAt = new Date()
+    await attendance.save()
     return NextResponse.json(attendance)
   } catch (error) {
     console.error('Error updating attendance:', error)

@@ -1,13 +1,14 @@
 import { test, expect } from '@playwright/test';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { connectDB } from '../src/lib/db';
+import User from '../src/models/User';
 
 test.describe('Registration API', () => {
+  test.beforeAll(async () => {
+    await connectDB();
+  });
+
   test.afterEach(async () => {
-    await prisma.user.deleteMany({
-      where: { email: 'test@example.com' },
-    });
+    await User.deleteMany({ email: 'test@example.com' });
   });
 
   test('should register a new user with a photo', async ({ request }) => {
@@ -35,11 +36,9 @@ test.describe('Registration API', () => {
     expect(user).toHaveProperty('email', 'test@example.com');
     expect(user).toHaveProperty('role', 'STUDENT');
 
-    const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-    });
+    const dbUser = await User.findById(user.id).lean();
 
     expect(dbUser).toHaveProperty('photoUrl');
-    expect(dbUser?.photoUrl).toContain('data:image/jpeg;base64,');
+    expect((dbUser as any)?.photoUrl).toContain('data:image/jpeg;base64,');
   });
 });

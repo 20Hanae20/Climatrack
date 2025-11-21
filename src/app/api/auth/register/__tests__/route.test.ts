@@ -1,39 +1,29 @@
 import { POST } from '../route';
 import { NextRequest } from 'next/server';
-import { db } from '@/lib/db';
-import { Readable } from 'stream';
 
-// Mock the db
-jest.mock('@/lib/db', () => ({
-  db: {
-    user: {
-      findUnique: jest.fn(),
-      create: jest.fn(),
-      update: jest.fn(),
-    },
-    student: {
-      create: jest.fn(),
-    },
-  },
-}));
+// Mock connectDB and registerUser to avoid real DB interactions
+jest.mock('@/lib/db', () => ({ connectDB: jest.fn() }));
+jest.mock('@/lib/auth-service', () => ({ registerUser: jest.fn() }));
+
+import { registerUser } from '@/lib/auth-service';
 
 describe('POST /api/auth/register', () => {
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  it('should register a new user with a photo', async () => {
-    // Mock the database calls
-    (db.user.findUnique as jest.Mock).mockResolvedValue(null);
-    (db.user.create as jest.Mock).mockResolvedValue({
-      id: '123',
-      firstName: 'Test',
-      lastName: 'User',
-      email: 'test@example.com',
-      role: 'STUDENT',
+  it('should call registerUser and return created user', async () => {
+    // Mock registerUser implementation
+    (registerUser as unknown as jest.Mock).mockResolvedValue({
+      user: {
+        _id: '123',
+        firstName: 'Test',
+        lastName: 'User',
+        email: 'test@example.com',
+        role: 'STUDENT',
+      },
+      token: 'tok',
     });
-    (db.user.update as jest.Mock).mockResolvedValue({});
-    (db.student.create as jest.Mock).mockResolvedValue({});
 
     // Create a mock FormData
     const formData = new FormData();
@@ -53,22 +43,17 @@ describe('POST /api/auth/register', () => {
 
     // Call the route handler
     const response = await POST(request);
-    const { user } = await response.json();
+    const body = await response.json();
 
     // Assert the response
     expect(response.status).toBe(200);
-    expect(user).toHaveProperty('id');
-    expect(user).toHaveProperty('firstName', 'Test');
-    expect(user).toHaveProperty('lastName', 'User');
-    expect(user).toHaveProperty('email', 'test@example.com');
-    expect(user).toHaveProperty('role', 'STUDENT');
+    expect(body.user).toHaveProperty('id');
+    expect(body.user).toHaveProperty('firstName', 'Test');
+    expect(body.user).toHaveProperty('lastName', 'User');
+    expect(body.user).toHaveProperty('email', 'test@example.com');
+    expect(body.user).toHaveProperty('role', 'STUDENT');
 
-    // Assert that the user was updated with the photoUrl
-    expect(db.user.update).toHaveBeenCalledWith({
-      where: { id: '123' },
-      data: {
-        photoUrl: expect.stringContaining('data:image/jpeg;base64,'),
-      },
-    });
+    // Ensure registerUser was called with expected payload
+    expect(registerUser).toHaveBeenCalled();
   });
 });

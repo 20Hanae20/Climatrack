@@ -1,21 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { connectDB } from '@/lib/db';
+import User from '@/models/User';
 
 export async function GET() {
   try {
-    const users = await db.user.findMany({
-      select: {
-        id: true,
-        firstName: true,
-        lastName: true,
-        email: true,
-        role: true,
-        photoUrl: true,
-        isActive: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: "desc" },
-    });
+    await connectDB();
+    const users = await User.find().sort({ createdAt: -1 }).lean();
 
     return NextResponse.json({
       success: true,
@@ -34,35 +24,11 @@ export async function POST(request: NextRequest) {
     const { firstName, lastName, email, role } = body;
 
     // Check if user exists
-    const existingUser = await db.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      return NextResponse.json(
-        { error: "User already exists" },
-        { status: 400 }
-      );
-    }
-
-    // Create new user (without password for now)
-    const user = await db.user.create({
-      data: {
-        firstName,
-        lastName,
-        email,
-        role,
-        passwordHash: "", // Admin can set password later
-      },
-    });
-
-    return NextResponse.json(
-      {
-        success: true,
-        user,
-      },
-      { status: 201 }
-    );
+    await connectDB();
+    const existingUser = await User.findOne({ email }).lean();
+    if (existingUser) return NextResponse.json({ error: 'User already exists' }, { status: 400 });
+    const user = await User.create({ firstName, lastName, email, role, passwordHash: '' });
+    return NextResponse.json({ success: true, user }, { status: 201 });
   } catch (error) {
     const errorMessage =
       error instanceof Error ? error.message : "Failed to create user";

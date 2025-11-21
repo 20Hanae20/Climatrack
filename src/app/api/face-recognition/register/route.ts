@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { connectDB } from '@/lib/db';
+import FaceRecognition from '@/models/FaceRecognition';
 import { authOptions } from '@/lib/auth';
 import { apiRateLimiter } from '@/lib/rateLimiter';
 
@@ -29,11 +30,14 @@ export async function POST(req: Request) {
 
   try {
     const payload = JSON.stringify(descriptor);
-    const existing = await db.faceRecognition.findUnique({ where: { studentId } }).catch(() => null);
+    await connectDB();
+    const existing = await FaceRecognition.findOne({ studentId }).catch(() => null);
     if (existing) {
-      await db.faceRecognition.update({ where: { id: existing.id }, data: { embedding: payload } });
+      existing.embedding = payload;
+      existing.updatedAt = new Date();
+      await existing.save();
     } else {
-      await db.faceRecognition.create({ data: { studentId, embedding: payload } });
+      await FaceRecognition.create({ studentId, embedding: payload });
     }
     return NextResponse.json({ ok: true });
   } catch (err: any) {

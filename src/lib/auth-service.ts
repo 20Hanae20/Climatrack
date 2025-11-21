@@ -1,8 +1,11 @@
-import { db } from "./db";
-import { createToken, setTokenCookie, JWTPayload } from "./auth";
-import { hashPassword, verifyPassword } from "./password";
+import { connectDB } from './db';
+import User from '../models/User';
+import Student from '../models/Student';
+import Trainer from '../models/Trainer';
+import { createToken, setTokenCookie, JWTPayload } from './auth';
+import { hashPassword, verifyPassword } from './password';
 
-export type UserRole = "STUDENT" | "TRAINER" | "ADMIN";
+export type UserRole = 'STUDENT' | 'TRAINER' | 'ADMIN';
 
 export interface RegisterPayload {
   firstName: string;
@@ -19,15 +22,13 @@ export interface LoginPayload {
 }
 
 export async function registerUser(payload: RegisterPayload) {
+  await connectDB();
   const { firstName, lastName, email, password, role, photo } = payload;
 
   // Check if user already exists
-  const existingUser = await db.user.findUnique({
-    where: { email },
-  });
-
+  const existingUser = await User.findOne({ email }).lean();
   if (existingUser) {
-    throw new Error("User already exists");
+    throw new Error('User already exists');
   }
 
   // Hash password
@@ -36,42 +37,25 @@ export async function registerUser(payload: RegisterPayload) {
   let photoUrl: string | undefined;
   if (photo) {
     const buffer = await photo.arrayBuffer();
-    const base64 = Buffer.from(buffer).toString("base64");
+    const base64 = Buffer.from(buffer).toString('base64');
     photoUrl = `data:${photo.type};base64,${base64}`;
   }
 
   // Create user
-  const user = await db.user.create({
-    data: {
-      firstName,
-      lastName,
-      email,
-      passwordHash,
-      role,
-      photoUrl,
-    },
-  });
+  const user = await User.create({ firstName, lastName, email, passwordHash, role, photoUrl });
 
   // Create role-specific profile
-  if (role === "STUDENT") {
-    await db.student.create({
-      data: {
-        userId: user.id,
-      },
-    });
-  } else if (role === "TRAINER") {
-    await db.trainer.create({
-      data: {
-        userId: user.id,
-      },
-    });
+  if (role === 'STUDENT') {
+    await Student.create({ userId: user._id });
+  } else if (role === 'TRAINER') {
+    await Trainer.create({ userId: user._id });
   }
 
   // Create JWT token
   const token = await createToken({
-    userId: user.id,
+    userId: user._id.toString(),
     email: user.email,
-    role: user.role as "STUDENT" | "TRAINER" | "ADMIN",
+    role: user.role as 'STUDENT' | 'TRAINER' | 'ADMIN',
   } as JWTPayload & Record<string, string>);
 
   await setTokenCookie(token);
@@ -80,33 +64,27 @@ export async function registerUser(payload: RegisterPayload) {
 }
 
 export async function loginUser(payload: LoginPayload) {
+  await connectDB();
   const { email, password } = payload;
 
-  // Find user
-  const user = await db.user.findUnique({
-    where: { email },
-  });
-
+  const user = await User.findOne({ email }).lean();
   if (!user) {
-    throw new Error("Invalid email or password");
+    throw new Error('Invalid email or password');
   }
 
-  // Verify password
-  const isPasswordValid = await verifyPassword(password, user.passwordHash);
-
+  const isPasswordValid = await verifyPassword(password, (user as any).passwordHash);
   if (!isPasswordValid) {
-    throw new Error("Invalid email or password");
+    throw new Error('Invalid email or password');
   }
 
-  if (!user.isActive) {
-    throw new Error("User account is inactive");
+  if (!(user as any).isActive) {
+    throw new Error('User account is inactive');
   }
 
-  // Create JWT token
   const token = await createToken({
-    userId: user.id,
-    email: user.email,
-    role: user.role as "STUDENT" | "TRAINER" | "ADMIN",
+    userId: (user as any)._id.toString(),
+    email: (user as any).email,
+    role: (user as any).role as 'STUDENT' | 'TRAINER' | 'ADMIN',
   } as JWTPayload & Record<string, string>);
 
   await setTokenCookie(token);
