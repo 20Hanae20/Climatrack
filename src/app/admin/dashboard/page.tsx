@@ -21,7 +21,10 @@ import {
   Trash2,
   Plus,
   Brain,
-  BarChart
+  BarChart,
+  Edit3,
+  Check,
+  X
 } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 
@@ -58,12 +61,46 @@ export default function AdminDashboard() {
     reason: '',
     substitute: ''
   })
+  // Search + filters
+  const [searchTerm, setSearchTerm] = useState('')
+  const [searchDate, setSearchDate] = useState('')
+  const [filteredAbsentTeachers, setFilteredAbsentTeachers] = useState<AbsentTeacher[]>([])
+  const [filteredScheduleItems, setFilteredScheduleItems] = useState<ScheduleItem[]>([])
+
+  // Inline edit states
+  const [editingAbsentId, setEditingAbsentId] = useState<string | null>(null)
+  const [editingAbsentData, setEditingAbsentData] = useState<Partial<AbsentTeacher>>({})
+  const [editingScheduleId, setEditingScheduleId] = useState<string | null>(null)
+  const [editingScheduleData, setEditingScheduleData] = useState<Partial<ScheduleItem>>({})
 
   useEffect(() => {
     // Charger les données existantes
     loadAbsentTeachers()
     loadSchedule()
   }, [])
+
+  // keep filtered lists synced with source lists and filters
+  useEffect(() => {
+    // debounce search to avoid too many renders
+    const t = setTimeout(() => {
+      const term = searchTerm.trim().toLowerCase()
+
+      setFilteredAbsentTeachers(absentTeachers.filter(a => {
+        const matchesTerm = !term || [a.name, a.department, a.reason, a.substitute].join(' ').toLowerCase().includes(term)
+        const matchesDate = !searchDate || a.date === searchDate
+        return matchesTerm && matchesDate
+      }))
+
+      setFilteredScheduleItems(scheduleItems.filter(s => {
+        const matchesTerm = !term || [s.course, s.teacher, s.group, s.room, s.session, s.day].join(' ').toLowerCase().includes(term)
+        // schedule items do not have an explicit date in this mock; attempt to match weekday strings
+        const matchesDate = !searchDate || s.day.toLowerCase().includes(new Date(searchDate).toLocaleDateString('fr-FR', { weekday: 'long' }).toLowerCase())
+        return matchesTerm && matchesDate
+      }))
+    }, 200)
+
+    return () => clearTimeout(t)
+  }, [searchTerm, searchDate, absentTeachers, scheduleItems])
 
   const loadAbsentTeachers = () => {
     // Charger depuis localStorage si disponible, sinon utiliser les données mock
@@ -303,6 +340,50 @@ export default function AdminDashboard() {
     })
   }
 
+  // --- Inline edit handlers for absent teachers ---
+  const handleEditAbsent = (teacher: AbsentTeacher) => {
+    setEditingAbsentId(teacher.id)
+    setEditingAbsentData(teacher)
+  }
+
+  const handleSaveAbsentEdit = (id: string) => {
+    setAbsentTeachers(prev => {
+      const updated = prev.map(t => t.id === id ? ({ ...(t as AbsentTeacher), ...(editingAbsentData as AbsentTeacher) }) : t)
+      localStorage.setItem('absentTeachers', JSON.stringify(updated))
+      return updated
+    })
+    setEditingAbsentId(null)
+    setEditingAbsentData({})
+    toast({ title: 'Modifications enregistrées', description: 'Les informations du professeur ont été mises à jour.' })
+  }
+
+  const handleCancelAbsentEdit = () => {
+    setEditingAbsentId(null)
+    setEditingAbsentData({})
+  }
+
+  // --- Inline edit handlers for schedule items (minimal fields) ---
+  const handleEditSchedule = (item: ScheduleItem) => {
+    setEditingScheduleId(item.id)
+    setEditingScheduleData(item)
+  }
+
+  const handleSaveScheduleEdit = (id: string) => {
+    setScheduleItems(prev => {
+      const updated = prev.map(s => s.id === id ? ({ ...(s as ScheduleItem), ...(editingScheduleData as ScheduleItem) }) : s)
+      localStorage.setItem('scheduleItems', JSON.stringify(updated))
+      return updated
+    })
+    setEditingScheduleId(null)
+    setEditingScheduleData({})
+    toast({ title: 'Séance mise à jour', description: 'L\'emploi du temps a été mis à jour.' })
+  }
+
+  const handleCancelScheduleEdit = () => {
+    setEditingScheduleId(null)
+    setEditingScheduleData({})
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -314,6 +395,30 @@ export default function AdminDashboard() {
             </h1>
           </div>
           <p className="text-gray-600">Gérez les professeurs absents et les emplois du temps</p>
+        </div>
+      </div>
+
+      {/* Search and date filter */}
+      <div className="flex flex-col md:flex-row gap-3 items-start md:items-center justify-between">
+        <div className="flex items-center gap-2 w-full md:w-1/2">
+          <Input
+            placeholder="Rechercher (nom, cours, prof, salle, groupe...)"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full"
+          />
+        </div>
+        <div className="flex items-center gap-2 w-full md:w-auto">
+          <Label className="text-sm">Filtrer par date :</Label>
+          <Input
+            type="date"
+            value={searchDate}
+            onChange={(e) => setSearchDate(e.target.value)}
+            className="w-auto"
+          />
+          <Button variant="ghost" onClick={() => { setSearchTerm(''); setSearchDate('') }}>
+            Effacer
+          </Button>
         </div>
       </div>
 
@@ -428,34 +533,71 @@ export default function AdminDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {scheduleItems.length === 0 ? (
+                {filteredScheduleItems.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={8} className="text-center py-8 text-gray-500">
-                      Aucun emploi du temps importé
+                      {scheduleItems.length === 0 ? 'Aucun emploi du temps importé' : 'Aucun résultat pour ce filtre'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  scheduleItems.map((item) => (
+                  filteredScheduleItems.map((item) => (
                     <TableRow key={item.id}>
-                      <TableCell className="font-medium">{item.course}</TableCell>
-                      <TableCell>{item.teacher}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{item.group}</Badge>
-                      </TableCell>
-                      <TableCell>{item.day}</TableCell>
-                      <TableCell>{item.startTime} - {item.endTime}</TableCell>
-                      <TableCell>{item.room}</TableCell>
-                      <TableCell>{item.session}</TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDeleteScheduleItem(item.id)}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
+                      {editingScheduleId === item.id ? (
+                        <>
+                          <TableCell>
+                            <Input value={(editingScheduleData.course as string) || item.course} onChange={(e) => setEditingScheduleData(prev => ({...prev, course: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input value={(editingScheduleData.teacher as string) || item.teacher} onChange={(e) => setEditingScheduleData(prev => ({...prev, teacher: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input value={(editingScheduleData.group as string) || item.group} onChange={(e) => setEditingScheduleData(prev => ({...prev, group: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input value={(editingScheduleData.day as string) || item.day} onChange={(e) => setEditingScheduleData(prev => ({...prev, day: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input value={(editingScheduleData.startTime as string) || item.startTime} onChange={(e) => setEditingScheduleData(prev => ({...prev, startTime: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input value={(editingScheduleData.room as string) || item.room} onChange={(e) => setEditingScheduleData(prev => ({...prev, room: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input value={(editingScheduleData.session as string) || item.session} onChange={(e) => setEditingScheduleData(prev => ({...prev, session: e.target.value}))} />
+                          </TableCell>
+                          <TableCell className="space-x-2">
+                            <Button size="sm" onClick={() => handleSaveScheduleEdit(item.id)} className="bg-green-600 text-white hover:bg-green-700"><Check className="w-4 h-4" /></Button>
+                            <Button size="sm" variant="ghost" onClick={handleCancelScheduleEdit}><X className="w-4 h-4" /></Button>
+                          </TableCell>
+                        </>
+                      ) : (
+                        <>
+                          <TableCell className="font-medium">{item.course}</TableCell>
+                          <TableCell>{item.teacher}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{item.group}</Badge>
+                          </TableCell>
+                          <TableCell>{item.day}</TableCell>
+                          <TableCell>{item.startTime} - {item.endTime}</TableCell>
+                          <TableCell>{item.room}</TableCell>
+                          <TableCell>{item.session}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Button variant="ghost" size="sm" onClick={() => handleEditSchedule(item)} className="text-blue-600 hover:bg-blue-50">
+                                <Edit3 className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDeleteScheduleItem(item.id)}
+                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </>
+                      )}
                     </TableRow>
                   ))
                 )}
@@ -549,32 +691,63 @@ export default function AdminDashboard() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {absentTeachers.length === 0 ? (
+                {filteredAbsentTeachers.length === 0 ? (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center py-8 text-gray-500">
-                      Aucun professeur absent enregistré
+                      {absentTeachers.length === 0 ? 'Aucun professeur absent enregistré' : 'Aucun résultat pour ce filtre'}
                     </TableCell>
                   </TableRow>
                 ) : (
-                  absentTeachers.map((teacher) => (
+                  filteredAbsentTeachers.map((teacher) => (
                     <TableRow key={teacher.id}>
-                      <TableCell className="font-medium">{teacher.name}</TableCell>
-                      <TableCell>{teacher.department}</TableCell>
-                      <TableCell>{new Date(teacher.date).toLocaleDateString('fr-FR')}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{teacher.reason}</Badge>
-                      </TableCell>
-                      <TableCell>{teacher.substitute || '-'}</TableCell>
-                      <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDeleteAbsentTeacher(teacher.id)}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </TableCell>
+                      {editingAbsentId === teacher.id ? (
+                        <>
+                          <TableCell>
+                            <Input value={(editingAbsentData.name as string) || teacher.name} onChange={(e) => setEditingAbsentData(prev => ({...prev, name: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input value={(editingAbsentData.department as string) || teacher.department} onChange={(e) => setEditingAbsentData(prev => ({...prev, department: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input type="date" value={(editingAbsentData.date as string) || teacher.date} onChange={(e) => setEditingAbsentData(prev => ({...prev, date: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input value={(editingAbsentData.reason as string) || teacher.reason} onChange={(e) => setEditingAbsentData(prev => ({...prev, reason: e.target.value}))} />
+                          </TableCell>
+                          <TableCell>
+                            <Input value={(editingAbsentData.substitute as string) || teacher.substitute || ''} onChange={(e) => setEditingAbsentData(prev => ({...prev, substitute: e.target.value}))} />
+                          </TableCell>
+                          <TableCell className="space-x-2">
+                            <Button size="sm" onClick={() => handleSaveAbsentEdit(teacher.id)} className="bg-green-600 text-white hover:bg-green-700"><Check className="w-4 h-4" /></Button>
+                            <Button size="sm" variant="ghost" onClick={handleCancelAbsentEdit}><X className="w-4 h-4" /></Button>
+                          </TableCell>
+                        </>
+                      ) : (
+                        <>
+                          <TableCell className="font-medium">{teacher.name}</TableCell>
+                          <TableCell>{teacher.department}</TableCell>
+                          <TableCell>{new Date(teacher.date).toLocaleDateString('fr-FR')}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline">{teacher.reason}</Badge>
+                          </TableCell>
+                          <TableCell>{teacher.substitute || '-'}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Button variant="ghost" size="sm" onClick={() => handleEditAbsent(teacher)} className="text-blue-600 hover:bg-blue-50">
+                                <Edit3 className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDeleteAbsentTeacher(teacher.id)}
+                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </>
+                      )}
                     </TableRow>
                   ))
                 )}
