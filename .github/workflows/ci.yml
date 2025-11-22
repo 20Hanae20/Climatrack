@@ -43,7 +43,6 @@ jobs:
       - name: Run unit tests
         env:
           MONGODB_URI: mongodb://localhost:27017/ci-test
-          NODE_OPTIONS: "--localstorage-file=./.localstorage"
         run: npm run test:unit
 
       - name: Build
