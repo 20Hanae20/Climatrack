@@ -47,3 +47,8 @@ test
 prompt
 
 server.log
+*.log
+.mongo_uri
+.server_pid
+.mongo_pid
+.mongo.log

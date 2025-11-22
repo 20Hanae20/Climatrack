@@ -16,4 +16,26 @@ module.exports = async () => {
       // ignore
     }
   }
+
+  // Close any Socket.IO servers
+  if (global.__SOCKET_IO_SERVER__) {
+    try {
+      global.__SOCKET_IO_SERVER__.close();
+      delete global.__SOCKET_IO_SERVER__;
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Close any HTTP servers
+  if (global.__HTTP_SERVER__) {
+    try {
+      await new Promise((resolve) => {
+        global.__HTTP_SERVER__.close(resolve);
+      });
+      delete global.__HTTP_SERVER__;
+    } catch (e) {
+      // ignore
+    }
+  }
 };

@@ -1,5 +1,7 @@
 ## 🎓 WorkshopAI - Commandes Essentielles
 
+> **Note:** This project has migrated from Prisma/SQLite to MongoDB with Mongoose. Prisma-specific commands and references in this file are deprecated. See `README.md` and `QUICK_START.md` for the current MongoDB setup and `npm run db:seed` for seeding.
+
 ### 📦 Installation & Setup
 
 ```bash

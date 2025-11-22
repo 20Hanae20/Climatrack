@@ -15,7 +15,7 @@ fi
 if [ ! -f ".env.local" ]; then
     echo "⚙️  Creating .env.local..."
     cat > .env.local << EOF
-DATABASE_URL="file:./dev.db"
+MONGODB_URI="mongodb://localhost:27017/school-management"
 JWT_SECRET="your-secret-key-change-this-in-production"
 NEXTAUTH_SECRET="your-nextauth-secret"
 NEXTAUTH_URL="http://localhost:3000"
@@ -24,12 +24,9 @@ EOF
     echo ""
 fi
 
-echo "🗄️  Setting up database..."
-npm run db:push
-
-echo ""
-echo "🌱 Seeding database with test data..."
-npm run prisma db seed
+echo "🗄️  Using MongoDB (Mongoose) for local development"
+echo "🌱 Seeding MongoDB with test data..."
+npm run db:seed
 
 echo ""
 echo "✅ Setup complete!"

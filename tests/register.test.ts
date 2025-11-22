@@ -18,6 +18,15 @@ describe('POST /api/auth/register', () => {
     await User.deleteMany({ email: 'test@example.com' });
   });
 
+  afterAll(async () => {
+    // Force close any open handles
+    await new Promise<void>((resolve) => {
+      setTimeout(() => {
+        resolve();
+      }, 100);
+    });
+  });
+
   it('should register a new user with a photo', async () => {
     const formData = new FormData();
     formData.append('firstName', 'Test');

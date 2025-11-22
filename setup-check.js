@@ -15,8 +15,7 @@ const requiredPackages = [
   "bcryptjs",
   "@types/bcryptjs",
   "jose",
-  "@prisma/client",
-  "prisma",
+  // Prisma removed — project uses MongoDB + Mongoose
   "next",
   "react",
   "react-dom",
@@ -58,7 +57,7 @@ console.log("🗄️  Vérification de la base de données...\n");
 const envPath = path.join(__dirname, ".env.local");
 if (!fs.existsSync(envPath)) {
   console.log("⚠️  .env.local non trouvé. Création...\n");
-  const envContent = `DATABASE_URL="file:./dev.db"
+  const envContent = `MONGODB_URI="mongodb://localhost:27017/school-management"
 JWT_SECRET="your-secret-key-change-this-in-production"
 NEXTAUTH_SECRET="your-nextauth-secret"
 NEXTAUTH_URL="http://localhost:3000"
@@ -68,9 +67,8 @@ NEXTAUTH_URL="http://localhost:3000"
 }
 
 console.log("📝 Prochaines étapes:");
-console.log("1. npm run db:push      - Synchroniser la BD");
-console.log("2. npm run db:generate  - Générer le client Prisma");
-console.log("3. npm run dev          - Démarrer le serveur\n");
+console.log("1. npm run db:seed      - Seed local MongoDB with demo data");
+console.log("2. npm run dev          - Démarrer le serveur\n");
 
 console.log(
   "🌐 L'application sera disponible à: http://localhost:3000\n"

@@ -7,10 +7,10 @@ import Course from '@/models/Course';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { studentId: string } }
+  { params }: { params: Promise<{ studentId: string }> }
 ) {
   try {
-    const studentId = params.studentId;
+    const { studentId } = await params;
 
     await connectDB();
     const student = await Student.findById(studentId).lean().catch(() => null);
@@ -40,10 +40,10 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { studentId: string } }
+  { params }: { params: Promise<{ studentId: string }> }
 ) {
   try {
-    const studentId = params.studentId;
+    const { studentId } = await params;
     const body = await request.json();
 
     await connectDB();

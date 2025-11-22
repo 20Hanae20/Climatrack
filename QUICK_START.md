@@ -195,6 +195,9 @@ vercel
 1. Vérifier la console du navigateur (F12)
 2. Vérifier les logs du serveur
 3. Consulter la documentation (fichiers .md)
+   - `DEV_PAGES.md` - Development-only pages and testing tools
+   - `COMMANDS_REFERENCE.md` - Common commands and scripts
+   - `IMPLEMENTATION_GUIDE.md` - Architecture and implementation details
 4. Réinitialiser la BD: `npm run db:reset`
 
 ---

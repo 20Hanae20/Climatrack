@@ -4,10 +4,10 @@ import Trainer from '@/models/Trainer';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { trainerId: string } }
+  { params }: { params: Promise<{ trainerId: string }> }
 ) {
   try {
-    const trainerId = params.trainerId;
+    const { trainerId } = await params;
 
     await connectDB();
     const trainer = await Trainer.findOne({ userId: trainerId })
@@ -24,7 +24,7 @@ export async function GET(
     }
 
     // Extract students from course enrollments
-    const students = [];
+    const students: { id: any; user: any; group: any }[] = [];
     // If courses are populated, try to extract student lists (best-effort)
     if ((trainer as any).courses && Array.isArray((trainer as any).courses)) {
       for (const c of (trainer as any).courses) {

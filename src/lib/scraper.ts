@@ -1,5 +1,5 @@
 import puppeteer from 'puppeteer';
-import cheerio from 'cheerio';
+import * as cheerio from 'cheerio';
 import { connectDB } from './db';
 import Schedule from '@/models/Schedule';
 import Trainer from '@/models/Trainer';
@@ -67,10 +67,10 @@ export async function scrapeAndUpsert(opts?: { url?: string; adminId?: string })
         const day = $(el).find('.day').text().trim() || 'unknown';
         const start = $(el).find('.start').text().trim() || '00:00';
         const end = $(el).find('.end').text().trim() || '00:00';
-        const module = $(el).find('.module').text().trim() || 'Module';
+        const moduleName = $(el).find('.module').text().trim() || 'Module';
         const trainer = $(el).find('.trainer').text().trim() || undefined;
         const room = $(el).find('.room').text().trim() || undefined;
-        schedules.push({ group, day, start, end, module, trainer, room });
+        schedules.push({ group, day, start, end, module: moduleName, trainer, room });
       });
     }
 

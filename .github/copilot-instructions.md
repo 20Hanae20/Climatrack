@@ -2,6 +2,8 @@
 
 # Copilot instructions for WorkshopAI / School Management
 
+> **Note:** The project has migrated from Prisma/SQLite to MongoDB with Mongoose. Prisma-specific steps are deprecated — see `README.md` / `QUICK_START.md` for current MongoDB instructions.
+
 Objective
 
 - Help an AI coding agent be productive quickly by describing the project's architecture, important files, conventions, developer workflows, and concrete examples.
@@ -41,7 +43,7 @@ Project-specific conventions & patterns
 
 Integration points & environment variables
 
-- Prisma/DB: `DATABASE_URL` (default: `file:./dev.db` in dev)
+- Database: MongoDB — set `MONGODB_URI` to your connection string (see `README.md`)
 - Auth: `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `JWT_SECRET`
 - AI services (optional): `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` — chatbot integrations are optional; code expects keys in env when used
 - File uploads: local `public/uploads` in dev; production should swap to cloud storage (S3, etc.)
@@ -67,7 +69,7 @@ What NOT to change without coordination
 Testing & validation hints
 
 - Manual test accounts listed in `QUICK_START.md` (admin/test accounts) — useful for quick smoke tests.
-- Use `npx prisma studio` to inspect DB rows after running attendance edge cases.
+- Use a MongoDB client (MongoDB Compass, `mongosh`, or `mongo`) to inspect collections after running attendance edge cases.
 
 If you make a patch
 

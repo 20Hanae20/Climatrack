@@ -1,5 +1,7 @@
 # Workshop AI - System Implementation Guide
 
+> **Note:** This repository has migrated from Prisma/SQLite to MongoDB with Mongoose. Prisma-specific steps in this guide are deprecated — follow `README.md` and `QUICK_START.md` for current MongoDB setup and `npm run db:seed` to seed data.
+
 ## 🎯 Système de Gestion de Formation avec IA
 
 Un système complet de gestion de workshop avec reconnaissance faciale, chatbot intelligent, et gestion multi-rôles (Stagiaires, Formateurs, Administrateurs).
