@@ -35,16 +35,19 @@ npm run dev
 ## 👤 Comptes de Test
 
 ### Admin Dashboard
+
 - **Email**: admin@test.com
 - **Password**: password123
 - **Rôle**: ADMIN
 
 ### Trainer Dashboard
+
 - **Email**: trainer@test.com
 - **Password**: password123
 - **Rôle**: TRAINER
 
 ### Student Dashboard
+
 - **Email**: student1@test.com
 - **Password**: password123
 - **Rôle**: STUDENT
@@ -54,6 +57,7 @@ npm run dev
 ## 🎯 Fonctionnalités à Tester
 
 ### Pour l'Admin
+
 1. ✅ Login avec admin@test.com
 2. ✅ Voir les statistiques système
 3. ✅ Uploader un emploi du temps
@@ -61,6 +65,7 @@ npm run dev
 5. ✅ Discuter avec le chatbot
 
 ### Pour le Formateur
+
 1. ✅ Login avec trainer@test.com
 2. ✅ Voir l'emploi du temps
 3. ✅ Consulter la liste des élèves
@@ -68,6 +73,7 @@ npm run dev
 5. ✅ Discuter avec le chatbot
 
 ### Pour l'Étudiant
+
 1. ✅ Login avec student1@test.com
 2. ✅ **Tester la reconnaissance faciale** (démarrer la caméra)
 3. ✅ Voir l'emploi du temps
@@ -97,11 +103,13 @@ npm run dev
 ## 🐛 Troubleshooting
 
 ### Erreur: "Can't find module 'bcryptjs'"
+
 ```bash
 npm install bcryptjs @types/bcryptjs --save-dev
 ```
 
 ### Erreur: "Database connection failed"
+
 ```bash
 # Ensure MONGODB_URI is set and MongoDB is running
 echo $MONGODB_URI
@@ -110,11 +118,13 @@ npm run db:seed
 ```
 
 ### Port 3000 déjà utilisé
+
 ```bash
 npm run dev -- -p 3001
 ```
 
 ### Réinitialiser la BD
+
 For MongoDB, drop and reseed the database or use your MongoDB tools (e.g., `mongosh`).
 
 ```bash
@@ -149,32 +159,35 @@ MongoDB
 
 ## 📊 Stats du Projet
 
-| Métrique | Valeur |
-|----------|--------|
-| API Endpoints | 15+ |
-| Pages Next.js | 12+ |
-| Mongoose Models | 10 |
-| Fichiers créés | 30+ |
-| Lignes de code | 5000+ |
-| Langues | TypeScript, SQL |
+| Métrique        | Valeur          |
+| --------------- | --------------- |
+| API Endpoints   | 15+             |
+| Pages Next.js   | 12+             |
+| Mongoose Models | 10              |
+| Fichiers créés  | 30+             |
+| Lignes de code  | 5000+           |
+| Langues         | TypeScript, SQL |
 
 ---
 
 ## 🚀 Prochaines Étapes (Optionnels)
 
 ### Ajouter OpenAI pour chatbot avancé
+
 ```bash
 npm install openai
 # Ajouter OPENAI_API_KEY à .env.local
 ```
 
 ### Ajouter reconnaissance faciale réelle
+
 ```bash
 npm install face-api.js
 # ou AWS Rekognition SDK
 ```
 
 ### Déployer sur Vercel
+
 ```bash
 vercel
 ```

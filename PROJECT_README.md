@@ -17,6 +17,7 @@ Un système avancé de gestion de workshop avec reconnaissance faciale, chatbot 
 ## ✨ Fonctionnalités
 
 ### 🔐 Authentification & Sécurité
+
 - ✅ Inscription avec validation et upload photo
 - ✅ Login/Logout avec JWT sécurisé
 - ✅ Gestion des rôles (STUDENT, TRAINER, ADMIN)
@@ -25,6 +26,7 @@ Un système avancé de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Cookies HttpOnly
 
 ### 👨‍🎓 Dashboard Stagiaire
+
 - ✅ **Reconnaissance Faciale** pour marquer la présence
   - Capture vidéo en temps réel
   - Détection et confiance (%)
@@ -37,6 +39,7 @@ Un système avancé de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Navigation intuitive avec refresh automatique
 
 ### 👨‍🏫 Dashboard Formateur
+
 - ✅ Consultation de l'emploi du temps personnel
 - ✅ Affichage des élèves (cartes avec photo et infos)
 - ✅ Gestion de l'assiduité des élèves
@@ -45,6 +48,7 @@ Un système avancé de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Statistiques de classe
 
 ### 👨‍💼 Dashboard Administrateur
+
 - ✅ **Gestion complète des utilisateurs**
   - Création de comptes
   - Modification des profils
@@ -58,6 +62,7 @@ Un système avancé de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Chatbot administratif
 
 ### 🤖 Chatbot Intelligent
+
 - ✅ Contexte personnalisé par rôle
 - ✅ Réponses intelligentes basées sur les données utilisateur
 - ✅ Historique des conversations
@@ -65,6 +70,7 @@ Un système avancé de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Intégration dans chaque dashboard
 
 ### 📅 Gestion de l'Emploi du Temps
+
 - ✅ Import automatique depuis fichiers
 - ✅ Affichage structuré (jour, module, groupe)
 - ✅ Extraction par IA des données
@@ -73,6 +79,7 @@ Un système avancé de gestion de workshop avec reconnaissance faciale, chatbot 
 ## 🚀 Installation
 
 ### Prérequis
+
 - Node.js >= 18
 - npm ou yarn
 - Git
@@ -152,18 +159,21 @@ Ouvrir `http://localhost:3000` dans le navigateur.
 ### 4. Utiliser les Dashboards
 
 #### Pour les Stagiaires:
+
 1. **Facial Recognition**: Cliquer "Start Camera" pour check-in
 2. **Schedule**: Voir l'emploi du temps du jour
 3. **Notifications**: Consulter les annonces importantes
 4. **Chatbot**: Poser des questions sur les cours
 
 #### Pour les Formateurs:
+
 1. **My Courses**: Consulter les cours
 2. **My Students**: Voir les élèves (cartes)
 3. **Attendance**: Gérer la présence
 4. **Chatbot**: Questions sur les classes
 
 #### Pour les Admins:
+
 1. **Upload Schedule**: Importer emploi du temps
 2. **User Management**: Ajouter/modifier utilisateurs
 3. **Manage Absences**: Gérer absences formateurs
@@ -172,6 +182,7 @@ Ouvrir `http://localhost:3000` dans le navigateur.
 ## 🏗️ Architecture
 
 ### Stack Technologique
+
 - **Frontend**: Next.js 15, React 19, TypeScript
 - **Backend**: Next.js API Routes
 - **Database**: SQLite (Prisma ORM)
@@ -220,6 +231,7 @@ User (core)
 ## 👥 Comptes de Test
 
 ### Admin
+
 ```
 Email: admin@test.com
 Password: password123
@@ -227,6 +239,7 @@ Role: ADMIN
 ```
 
 ### Trainer
+
 ```
 Email: trainer@test.com
 Password: password123
@@ -235,6 +248,7 @@ Photo: Required
 ```
 
 ### Student
+
 ```
 Email: student@test.com
 Password: password123
@@ -305,6 +319,7 @@ projectsai/
 ## 🔒 Sécurité
 
 ### Implémentations
+
 - ✅ JWT Tokens (30 jours d'expiration)
 - ✅ HttpOnly Cookies
 - ✅ Password Hashing (bcryptjs, 10 rounds)
@@ -313,6 +328,7 @@ projectsai/
 - ✅ CSRF Protection
 
 ### Bonnes Pratiques
+
 - Changer `JWT_SECRET` en production
 - Utiliser HTTPS en production
 - Mettre en place un rate limiting
@@ -321,17 +337,18 @@ projectsai/
 
 ## 🐛 Troubleshooting
 
-| Problème | Solution |
-|----------|----------|
-| "Photo is required" | Les STUDENT/TRAINER doivent uploader une photo |
-| "Failed to access camera" | Vérifier permissions navigateur, HTTPS en prod |
+| Problème                    | Solution                                          |
+| --------------------------- | ------------------------------------------------- |
+| "Photo is required"         | Les STUDENT/TRAINER doivent uploader une photo    |
+| "Failed to access camera"   | Vérifier permissions navigateur, HTTPS en prod    |
 | "Database connection error" | Vérifier DATABASE_URL, exécuter `npm run db:push` |
-| Port 3000 déjà utilisé | Changer port: `npm run dev -- -p 3001` |
-| Module not found | Exécuter `npm install` et `npm run db:generate` |
+| Port 3000 déjà utilisé      | Changer port: `npm run dev -- -p 3001`            |
+| Module not found            | Exécuter `npm install` et `npm run db:generate`   |
 
 ## 📚 Endpoints API
 
 ### Authentification
+
 ```
 POST   /api/auth/register     → Inscription
 POST   /api/auth/login        → Connexion
@@ -340,6 +357,7 @@ GET    /api/auth/me           → Profil courant
 ```
 
 ### Présence
+
 ```
 GET    /api/attendance        → Lister présences
 POST   /api/attendance        → Ajouter présence
@@ -347,12 +365,14 @@ PUT    /api/attendance        → Modifier présence
 ```
 
 ### Chatbot
+
 ```
 GET    /api/chatbot           → Historique messages
 POST   /api/chatbot           → Envoyer message
 ```
 
 ### Admin
+
 ```
 GET    /api/admin/stats       → Statistiques système
 GET    /api/admin/users       → Lister utilisateurs
@@ -363,6 +383,7 @@ POST   /api/admin/schedule/upload → Upload emploi du temps
 ## 🚀 Déploiement
 
 ### Production Checklist
+
 - [ ] Changer `JWT_SECRET` et `NEXTAUTH_SECRET`
 - [ ] Configurer base de données (PostgreSQL recommandé)
 - [ ] Mettre en place upload cloud storage (S3)
@@ -388,18 +409,21 @@ git push origin main
 ## 🎯 Prochaines Étapes
 
 ### Court terme
+
 - [ ] Intégration OpenAI/Claude pour chatbot avancé
 - [ ] Service réel reconnaissance faciale (AWS Rekognition)
 - [ ] Upload cloud storage (AWS S3)
 - [ ] Parser PDF/Excel (pdfparse, xlsx)
 
 ### Moyen terme
+
 - [ ] WebSocket pour notifications temps réel
 - [ ] Export rapports PDF
 - [ ] Mobile app (React Native)
 - [ ] Analytics dashboard
 
 ### Long terme
+
 - [ ] Machine learning pour prédictions
 - [ ] Integration OFPPT API
 - [ ] Multi-langue support
@@ -420,4 +444,3 @@ MIT License - voir LICENSE.md
 **Status**: ✅ Version 1.0.0-beta  
 **Dernière mise à jour**: 15 Novembre 2025  
 **Mainteneur**: Workshop AI Team
-

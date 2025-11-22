@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
-import { connectDB } from '@/lib/db';
-import User from '@/models/User';
+import { connectDB } from "@/lib/db";
+import User from "@/models/User";
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,7 +13,9 @@ export async function GET(request: NextRequest) {
 
     // Fetch user with role-specific data
     await connectDB();
-    const user = await User.findById(session.userId).lean().catch(() => null);
+    const user = await User.findById(session.userId)
+      .lean()
+      .catch(() => null);
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });

@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document } from "mongoose";
 
 export interface IStudent extends Document {
   userId: mongoose.Types.ObjectId;
@@ -9,11 +9,17 @@ export interface IStudent extends Document {
 }
 
 const StudentSchema = new Schema<IStudent>({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
+  userId: {
+    type: Schema.Types.ObjectId,
+    ref: "User",
+    required: true,
+    unique: true,
+  },
   enrollmentId: { type: String },
   group: { type: String },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
 });
 
-export default mongoose.models.Student || mongoose.model<IStudent>('Student', StudentSchema);
+export default mongoose.models.Student ||
+  mongoose.model<IStudent>("Student", StudentSchema);

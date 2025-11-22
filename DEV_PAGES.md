@@ -15,17 +15,20 @@ Some pages and features are useful during development and testing but should not
 **Original location:** Was previously at `/src/app/recognition/test/page.tsx` but moved to avoid production build.
 
 **Features:**
+
 - Live camera feed with face detection
 - Descriptor extraction and comparison
 - Manual registration testing
 - Debug output for face recognition API
 
 **How to use in development:**
+
 1. This is a standalone component file (not a routed page)
 2. To test locally, you can import it into a temporary dev route or create a simple dev server
 3. Alternative: The production-safe route `/recognition/test` exists but returns null (placeholder)
 
 **Why it was moved:**
+
 - Contains large JSX with complex state that caused production build errors
 - Uses browser-only APIs (camera, canvas) that aren't needed in SSR
 - Development tool not intended for end users
@@ -35,11 +38,13 @@ Some pages and features are useful during development and testing but should not
 If you need to test dev-only pages:
 
 1. **Option 1: Temporary Route** (Development only)
+
    ```tsx
    // Create src/app/dev-test/page.tsx
-   import RecognitionTest from '@/dev/recognition-test'
-   export default RecognitionTest
+   import RecognitionTest from "@/dev/recognition-test";
+   export default RecognitionTest;
    ```
+
    Access at http://localhost:3000/dev-test (remember to delete before production)
 
 2. **Option 2: Use production /recognition page instead**

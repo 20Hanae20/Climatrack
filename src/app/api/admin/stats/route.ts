@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from '@/lib/db';
-import Student from '@/models/Student';
-import Trainer from '@/models/Trainer';
-import Course from '@/models/Course';
-import Attendance from '@/models/Attendance';
+import { connectDB } from "@/lib/db";
+import Student from "@/models/Student";
+import Trainer from "@/models/Trainer";
+import Course from "@/models/Course";
+import Attendance from "@/models/Attendance";
 
 export async function GET() {
   try {

@@ -6,7 +6,12 @@ export async function middleware(request: NextRequest) {
 
   // Skip auth for public routes
   // Allow auth API routes and public auth pages
-  if (pathname.startsWith('/api/auth') || pathname === '/auth/login' || pathname === '/auth/register' || pathname === '/') {
+  if (
+    pathname.startsWith("/api/auth") ||
+    pathname === "/auth/login" ||
+    pathname === "/auth/register" ||
+    pathname === "/"
+  ) {
     return NextResponse.next();
   }
 

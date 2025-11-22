@@ -1,16 +1,16 @@
-import type { NextAuthOptions } from 'next-auth';
-import CredentialsProvider from 'next-auth/providers/credentials';
-import { verifyPassword } from './password';
-import { connectDB } from './db';
-import User from '@/models/User';
+import type { NextAuthOptions } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { verifyPassword } from "./password";
+import { connectDB } from "./db";
+import User from "@/models/User";
 
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
-      name: 'Credentials',
+      name: "Credentials",
       credentials: {
-        email: { label: 'Email', type: 'text' },
-        password: { label: 'Password', type: 'password' },
+        email: { label: "Email", type: "text" },
+        password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
@@ -23,7 +23,10 @@ export const authOptions: NextAuthOptions = {
         const user = await User.findOne({ email }).lean();
         if (!user) return null;
 
-        const ok = await verifyPassword(credentials.password, (user as any).passwordHash);
+        const ok = await verifyPassword(
+          credentials.password,
+          (user as any).passwordHash
+        );
         if (!ok) return null;
 
         return {
@@ -36,7 +39,7 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   session: {
-    strategy: 'jwt',
+    strategy: "jwt",
   },
   callbacks: {
     async jwt({ token, user }) {
@@ -53,13 +56,13 @@ export const authOptions: NextAuthOptions = {
     },
   },
   pages: {
-    signIn: '/auth/login',
+    signIn: "/auth/login",
   },
 };
 
 export async function getServerAuthSession(req: Request) {
   // Lazy import to avoid bundling NextAuth into client
-  const { getServerSession } = await import('next-auth');
+  const { getServerSession } = await import("next-auth");
   return getServerSession(req as any, new Headers() as any, authOptions as any);
 }
 import { jwtVerify, SignJWT } from "jose";

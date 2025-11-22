@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document } from "mongoose";
 
 export interface ISchedule extends Document {
   uploadedBy: mongoose.Types.ObjectId;
@@ -12,7 +12,7 @@ export interface ISchedule extends Document {
 }
 
 const ScheduleSchema = new Schema<ISchedule>({
-  uploadedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  uploadedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
   fileName: { type: String, required: true },
   fileType: { type: String, required: true },
   fileUrl: { type: String, required: true },
@@ -22,4 +22,5 @@ const ScheduleSchema = new Schema<ISchedule>({
   updatedAt: { type: Date, default: Date.now },
 });
 
-export default mongoose.models.Schedule || mongoose.model<ISchedule>('Schedule', ScheduleSchema);
+export default mongoose.models.Schedule ||
+  mongoose.model<ISchedule>("Schedule", ScheduleSchema);

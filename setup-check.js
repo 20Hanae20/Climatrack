@@ -32,7 +32,9 @@ const dependencies = {
 const missingPackages = requiredPackages.filter((pkg) => !dependencies[pkg]);
 
 if (missingPackages.length > 0) {
-  console.log(`⚠️  Packages manquants détectés: ${missingPackages.join(", ")}\n`);
+  console.log(
+    `⚠️  Packages manquants détectés: ${missingPackages.join(", ")}\n`
+  );
   console.log("📦 Installation en cours...\n");
 
   try {
@@ -41,10 +43,7 @@ if (missingPackages.length > 0) {
     });
     console.log("\n✅ Installation complétée!\n");
   } catch (error) {
-    console.error(
-      "\n❌ Erreur lors de l'installation:",
-      error.message
-    );
+    console.error("\n❌ Erreur lors de l'installation:", error.message);
     process.exit(1);
   }
 } else {
@@ -70,9 +69,7 @@ console.log("📝 Prochaines étapes:");
 console.log("1. npm run db:seed      - Seed local MongoDB with demo data");
 console.log("2. npm run dev          - Démarrer le serveur\n");
 
-console.log(
-  "🌐 L'application sera disponible à: http://localhost:3000\n"
-);
+console.log("🌐 L'application sera disponible à: http://localhost:3000\n");
 
 console.log("📝 Comptes de test:");
 console.log("  Admin: admin@test.com / password123");

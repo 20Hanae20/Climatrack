@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from '@/lib/db';
-import Schedule from '@/models/Schedule';
+import { connectDB } from "@/lib/db";
+import Schedule from "@/models/Schedule";
 
 export async function POST(request: NextRequest) {
   try {
@@ -8,10 +8,7 @@ export async function POST(request: NextRequest) {
     const file = formData.get("file") as File;
 
     if (!file) {
-      return NextResponse.json(
-        { error: "No file provided" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
     const fileType = file.name.endsWith(".pdf") ? "pdf" : "excel";
@@ -29,8 +26,13 @@ export async function POST(request: NextRequest) {
       fileName: file.name,
       fileType,
       fileUrl: `data:application/${fileType};base64,${base64}`,
-      uploadedBy: 'admin',
-      extractedData: JSON.stringify({ courses: [], trainers: [], groups: [], modules: [] }),
+      uploadedBy: "admin",
+      extractedData: JSON.stringify({
+        courses: [],
+        trainers: [],
+        groups: [],
+        modules: [],
+      }),
     });
 
     return NextResponse.json(

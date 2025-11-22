@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { connectDB } from '@/lib/db';
-import Trainer from '@/models/Trainer';
+import { connectDB } from "@/lib/db";
+import Trainer from "@/models/Trainer";
 
 export async function GET(
   request: NextRequest,
@@ -11,16 +11,13 @@ export async function GET(
 
     await connectDB();
     const trainer = await Trainer.findOne({ userId: trainerId })
-      .populate({ path: 'userId' })
-      .populate({ path: 'courses' })
+      .populate({ path: "userId" })
+      .populate({ path: "courses" })
       .lean()
       .catch(() => null);
 
     if (!trainer) {
-      return NextResponse.json(
-        { error: "Trainer not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Trainer not found" }, { status: 404 });
     }
 
     // Extract students from course enrollments
@@ -32,12 +29,18 @@ export async function GET(
           for (const enrollment of c.enrollments) {
             const student = enrollment.student || enrollment;
             const id = student._id || student.id;
-            students.push({ id, user: student.user || null, group: student.group || null });
+            students.push({
+              id,
+              user: student.user || null,
+              group: student.group || null,
+            });
           }
         }
       }
     }
-    const unique = students.filter((v, i, a) => a.findIndex((t) => t.id === v.id) === i);
+    const unique = students.filter(
+      (v, i, a) => a.findIndex((t) => t.id === v.id) === i
+    );
 
     return NextResponse.json({
       success: true,

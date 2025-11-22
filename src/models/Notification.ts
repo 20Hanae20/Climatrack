@@ -1,6 +1,11 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document } from "mongoose";
 
-export type NotificationType = 'EXAM' | 'TRAINER_ABSENCE' | 'SCHEDULE_UPDATE' | 'ANNOUNCEMENT' | 'ATTENDANCE_ALERT';
+export type NotificationType =
+  | "EXAM"
+  | "TRAINER_ABSENCE"
+  | "SCHEDULE_UPDATE"
+  | "ANNOUNCEMENT"
+  | "ATTENDANCE_ALERT";
 
 export interface INotification extends Document {
   userId: mongoose.Types.ObjectId;
@@ -13,8 +18,18 @@ export interface INotification extends Document {
 }
 
 const NotificationSchema = new Schema<INotification>({
-  userId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-  type: { type: String, enum: ['EXAM', 'TRAINER_ABSENCE', 'SCHEDULE_UPDATE', 'ANNOUNCEMENT', 'ATTENDANCE_ALERT'], required: true },
+  userId: { type: Schema.Types.ObjectId, ref: "User", required: true },
+  type: {
+    type: String,
+    enum: [
+      "EXAM",
+      "TRAINER_ABSENCE",
+      "SCHEDULE_UPDATE",
+      "ANNOUNCEMENT",
+      "ATTENDANCE_ALERT",
+    ],
+    required: true,
+  },
   title: { type: String, required: true },
   message: { type: String, required: true },
   relatedId: { type: String },
@@ -22,4 +37,5 @@ const NotificationSchema = new Schema<INotification>({
   createdAt: { type: Date, default: Date.now },
 });
 
-export default mongoose.models.Notification || mongoose.model<INotification>('Notification', NotificationSchema);
+export default mongoose.models.Notification ||
+  mongoose.model<INotification>("Notification", NotificationSchema);

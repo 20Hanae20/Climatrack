@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
-import Student from '@/models/Student';
-import Trainer from '@/models/Trainer';
-import ChatMessage from '@/models/ChatMessage';
-import CourseEnrollment from '@/models/CourseEnrollment';
-import Attendance from '@/models/Attendance';
+import Student from "@/models/Student";
+import Trainer from "@/models/Trainer";
+import ChatMessage from "@/models/ChatMessage";
+import CourseEnrollment from "@/models/CourseEnrollment";
+import Attendance from "@/models/Attendance";
 
 // This is a simplified chatbot endpoint
 // In production, you'd integrate with OpenAI API or similar
@@ -24,14 +24,35 @@ async function generateResponse(
   let responseContext = "";
 
   if (context.role === "STUDENT" && context.studentId) {
-    const student = await Student.findById(context.studentId).lean().catch(() => null);
-    const enrollments = await CourseEnrollment.find({ studentId: context.studentId }).populate('course').lean();
-    const attendances = await Attendance.find({ studentId: context.studentId }).lean();
-    responseContext = `Student Context: Courses: ${enrollments.map((e) => (e as any).course?.name).filter(Boolean).join(", ") || "None"}. Attendance: ${attendances.length || 0} records.`;
+    const student = await Student.findById(context.studentId)
+      .lean()
+      .catch(() => null);
+    const enrollments = await CourseEnrollment.find({
+      studentId: context.studentId,
+    })
+      .populate("course")
+      .lean();
+    const attendances = await Attendance.find({
+      studentId: context.studentId,
+    }).lean();
+    responseContext = `Student Context: Courses: ${
+      enrollments
+        .map((e) => (e as any).course?.name)
+        .filter(Boolean)
+        .join(", ") || "None"
+    }. Attendance: ${attendances.length || 0} records.`;
   } else if (context.role === "TRAINER" && context.trainerId) {
-    const trainer = await Trainer.findById(context.trainerId).lean().catch(() => null);
-    const courses = trainer ? await CourseEnrollment.find({}).lean().catch(() => []) : [];
-    responseContext = `Trainer Context: Teaching ${courses.length || 0} courses.`;
+    const trainer = await Trainer.findById(context.trainerId)
+      .lean()
+      .catch(() => null);
+    const courses = trainer
+      ? await CourseEnrollment.find({})
+          .lean()
+          .catch(() => [])
+      : [];
+    responseContext = `Trainer Context: Teaching ${
+      courses.length || 0
+    } courses.`;
   }
 
   // Generate a simple response (in production, use OpenAI or similar)
@@ -79,7 +100,12 @@ export async function POST(request: NextRequest) {
 
     await connectDB();
     // Save chat message
-    const chatMessage = await ChatMessage.create({ userId, role, message, response });
+    const chatMessage = await ChatMessage.create({
+      userId,
+      role,
+      message,
+      response,
+    });
 
     return NextResponse.json({
       success: true,
@@ -105,7 +131,10 @@ export async function GET(request: NextRequest) {
     }
 
     await connectDB();
-    const messages = await ChatMessage.find({ userId }).sort({ createdAt: -1 }).limit(50).lean();
+    const messages = await ChatMessage.find({ userId })
+      .sort({ createdAt: -1 })
+      .limit(50)
+      .lean();
 
     return NextResponse.json({
       success: true,

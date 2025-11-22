@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document } from "mongoose";
 
 export interface ICourse extends Document {
   name: string;
@@ -23,9 +23,10 @@ const CourseSchema = new Schema<ICourse>({
   startTime: { type: String, required: true },
   endTime: { type: String, required: true },
   room: { type: String },
-  trainerId: { type: Schema.Types.ObjectId, ref: 'Trainer', required: true },
+  trainerId: { type: Schema.Types.ObjectId, ref: "Trainer", required: true },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
 });
 
-export default mongoose.models.Course || mongoose.model<ICourse>('Course', CourseSchema);
+export default mongoose.models.Course ||
+  mongoose.model<ICourse>("Course", CourseSchema);

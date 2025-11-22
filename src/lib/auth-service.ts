@@ -1,11 +1,11 @@
-import { connectDB } from './db';
-import User from '../models/User';
-import Student from '../models/Student';
-import Trainer from '../models/Trainer';
-import { createToken, setTokenCookie, JWTPayload } from './auth';
-import { hashPassword, verifyPassword } from './password';
+import { connectDB } from "./db";
+import User from "../models/User";
+import Student from "../models/Student";
+import Trainer from "../models/Trainer";
+import { createToken, setTokenCookie, JWTPayload } from "./auth";
+import { hashPassword, verifyPassword } from "./password";
 
-export type UserRole = 'STUDENT' | 'TRAINER' | 'ADMIN';
+export type UserRole = "STUDENT" | "TRAINER" | "ADMIN";
 
 export interface RegisterPayload {
   firstName: string;
@@ -28,7 +28,7 @@ export async function registerUser(payload: RegisterPayload) {
   // Check if user already exists
   const existingUser = await User.findOne({ email }).lean();
   if (existingUser) {
-    throw new Error('User already exists');
+    throw new Error("User already exists");
   }
 
   // Hash password
@@ -37,12 +37,19 @@ export async function registerUser(payload: RegisterPayload) {
   let photoUrl: string | undefined;
   if (photo) {
     const buffer = await photo.arrayBuffer();
-    const base64 = Buffer.from(buffer).toString('base64');
+    const base64 = Buffer.from(buffer).toString("base64");
     photoUrl = `data:${photo.type};base64,${base64}`;
   }
 
   // Create user
-  const created = await User.create({ firstName, lastName, email, passwordHash, role, photoUrl });
+  const created = await User.create({
+    firstName,
+    lastName,
+    email,
+    passwordHash,
+    role,
+    photoUrl,
+  });
 
   // sanitize user object for returning (remove sensitive fields)
   const user = created.toObject ? created.toObject() : { ...created };
@@ -50,9 +57,9 @@ export async function registerUser(payload: RegisterPayload) {
   if (user.__v) delete user.__v;
 
   // Create role-specific profile
-  if (role === 'STUDENT') {
+  if (role === "STUDENT") {
     await Student.create({ userId: user._id });
-  } else if (role === 'TRAINER') {
+  } else if (role === "TRAINER") {
     await Trainer.create({ userId: user._id });
   }
 
@@ -60,7 +67,7 @@ export async function registerUser(payload: RegisterPayload) {
   const token = await createToken({
     userId: user._id.toString(),
     email: user.email,
-    role: user.role as 'STUDENT' | 'TRAINER' | 'ADMIN',
+    role: user.role as "STUDENT" | "TRAINER" | "ADMIN",
   } as JWTPayload & Record<string, string>);
 
   await setTokenCookie(token);
@@ -74,22 +81,25 @@ export async function loginUser(payload: LoginPayload) {
 
   const user = await User.findOne({ email }).lean();
   if (!user) {
-    throw new Error('Invalid email or password');
+    throw new Error("Invalid email or password");
   }
 
-  const isPasswordValid = await verifyPassword(password, (user as any).passwordHash);
+  const isPasswordValid = await verifyPassword(
+    password,
+    (user as any).passwordHash
+  );
   if (!isPasswordValid) {
-    throw new Error('Invalid email or password');
+    throw new Error("Invalid email or password");
   }
 
   if (!(user as any).isActive) {
-    throw new Error('User account is inactive');
+    throw new Error("User account is inactive");
   }
 
   const token = await createToken({
     userId: (user as any)._id.toString(),
     email: (user as any).email,
-    role: (user as any).role as 'STUDENT' | 'TRAINER' | 'ADMIN',
+    role: (user as any).role as "STUDENT" | "TRAINER" | "ADMIN",
   } as JWTPayload & Record<string, string>);
 
   // remove sensitive fields before returning

@@ -9,6 +9,7 @@ Un système complet de gestion de workshop avec reconnaissance faciale, chatbot 
 ## ✨ Fonctionnalités Implémentées
 
 ### 1. **Authentification & Autorisation**
+
 - ✅ Inscription avec upload de photo (obligatoire pour stagiaires & formateurs)
 - ✅ Login/Logout sécurisé avec JWT
 - ✅ Gestion multi-rôles (STUDENT, TRAINER, ADMIN)
@@ -16,6 +17,7 @@ Un système complet de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Hachage des mots de passe avec bcryptjs
 
 ### 2. **Dashboard Stagiaire**
+
 - ✅ Reconnaissance faciale pour marquer la présence
 - ✅ Affichage de l'emploi du temps
 - ✅ Chatbot mini-GPT adapté aux stagiaires
@@ -25,6 +27,7 @@ Un système complet de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Bouton retour et refresh automatique navbar
 
 ### 3. **Dashboard Formateur**
+
 - ✅ Consultation de l'emploi du temps
 - ✅ Affichage des élèves (cartes avec photo)
 - ✅ Chatbot adapté aux formateurs
@@ -33,6 +36,7 @@ Un système complet de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Bouton retour et refresh automatique
 
 ### 4. **Dashboard Administrateur**
+
 - ✅ Gestion complète des comptes (création, modification)
 - ✅ Upload d'emplois du temps (PDF/Excel)
 - ✅ Extraction de données par IA (professeurs, groupes, modules)
@@ -42,6 +46,7 @@ Un système complet de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Statistiques du système
 
 ### 5. **Chatbot Intelligent**
+
 - ✅ Adapté à chaque rôle (contexte personnalisé)
 - ✅ Réponses en temps réel
 - ✅ Historique des conversations
@@ -49,12 +54,14 @@ Un système complet de gestion de workshop avec reconnaissance faciale, chatbot 
 - ✅ Intégration dans chaque dashboard
 
 ### 6. **Reconnaissance Faciale**
+
 - ✅ Capture vidéo en temps réel
 - ✅ Détection du visage avec confiance (%)
 - ✅ Enregistrement automatique de la présence
 - ✅ Stockage des face embeddings
 
 ### 7. **Gestion de l'Emploi du Temps**
+
 - ✅ Upload de fichiers PDF/Excel
 - ✅ Affichage structuré (jour, module, groupe)
 - ✅ Extraction par IA des données
@@ -143,6 +150,7 @@ Schedule (fileName, fileType, fileUrl, extractedData, uploadedBy)
 ## 🚀 Installation & Démarrage
 
 ### Prérequis
+
 - Node.js >= 18
 - npm ou yarn
 - SQLite (ou changer le provider dans schema.prisma)
@@ -169,6 +177,7 @@ npm run db:generate
 ### Variables d'Environnement
 
 Créer `.env.local` :
+
 ```
 DATABASE_URL="file:./dev.db"
 JWT_SECRET="your-secret-key-change-this-in-production"
@@ -196,16 +205,19 @@ L'application sera disponible à: `http://localhost:3000`
 ## 📝 Comptes de Test
 
 ### Admin
+
 - Email: `admin@test.com`
 - Password: `password123`
 - Role: `ADMIN`
 
 ### Trainer
+
 - Email: `trainer@test.com`
 - Password: `password123`
 - Role: `TRAINER`
 
 ### Student
+
 - Email: `student@test.com`
 - Password: `password123`
 - Role: `STUDENT`
@@ -222,6 +234,7 @@ L'application sera disponible à: `http://localhost:3000`
 ## 👤 Faces du Système
 
 ### Student Dashboard
+
 - Reconnaissance faciale pour check-in
 - Visualisation emploi du temps
 - Historique assiduité
@@ -230,6 +243,7 @@ L'application sera disponible à: `http://localhost:3000`
 - Profil personnel
 
 ### Trainer Dashboard
+
 - Consultation emploi du temps
 - Affichage des étudiants (cartes)
 - Gestion assiduité
@@ -237,6 +251,7 @@ L'application sera disponible à: `http://localhost:3000`
 - Profil personnel
 
 ### Admin Dashboard
+
 - Gestion complète des utilisateurs
 - Upload emplois du temps
 - Extraction IA des données
@@ -247,18 +262,22 @@ L'application sera disponible à: `http://localhost:3000`
 ## 🤖 Chatbot
 
 ### Contexte par Rôle
+
 - **Student**: Questions sur cours, assiduité, notifications
 - **Trainer**: Questions sur classes, étudiants, planning
 - **Admin**: Questions sur gestion, uploads, utilisateurs
 
 ### Réponses Contextuelles
+
 Le chatbot récupère:
+
 - Données de l'utilisateur
 - Historique de conversation
 - Contexte spécifique au rôle
 - Génère réponses pertinentes
 
 ### Intégration API
+
 ```typescript
 POST /api/chatbot
 {
@@ -273,6 +292,7 @@ POST /api/chatbot
 ## 📸 Reconnaissance Faciale
 
 ### Processus
+
 1. User clique "Start Camera"
 2. Stream vidéo activé via `navigator.mediaDevices.getUserMedia()`
 3. Canvas capture image du visage
@@ -281,6 +301,7 @@ POST /api/chatbot
 6. Enregistre présence avec timestamp et confiance
 
 ### Points de Stockage
+
 - Photo: Stockée en base64 ou cloud storage
 - Embedding: Stocké en FaceRecognition model
 - Attendances: Enregistrées avec confidenceScore
@@ -288,6 +309,7 @@ POST /api/chatbot
 ## 📤 Upload Emplois du Temps
 
 ### Processus Admin
+
 1. Admin accède `/dashboard/admin`
 2. Clique "Upload Schedule"
 3. Sélectionne PDF ou Excel
@@ -299,11 +321,13 @@ POST /api/chatbot
 ## 🎨 Design & UX
 
 ### Couleurs par Rôle
+
 - **Student**: Bleu → Indigo (inspiré OFPPT)
 - **Trainer**: Vert → Émeraude
 - **Admin**: Violet → Rose
 
 ### Composants
+
 - Cartes (courses, students, stats)
 - Tableaux (attendance, users)
 - Modales (forms, confirmations)
@@ -311,6 +335,7 @@ POST /api/chatbot
 - Alerts (erreurs, succès)
 
 ### Responsive
+
 - Mobile-first design
 - Grid layouts adaptatifs
 - Menu hamburger on mobile
@@ -319,6 +344,7 @@ POST /api/chatbot
 ## 🔄 Prochaines Étapes
 
 ### À Compléter
+
 - [ ] Intégration OpenAI/Claude pour chatbot avancé
 - [ ] Vrai service de reconnaissance faciale (Face.com, AWS Rekognition)
 - [ ] Upload vers cloud storage (AWS S3, GCS)
@@ -328,6 +354,7 @@ POST /api/chatbot
 - [ ] Mobile app (React Native)
 
 ### Optimisations
+
 - [ ] Cache Redis pour performances
 - [ ] Pagination avancée
 - [ ] Filtres & recherche
@@ -338,6 +365,7 @@ POST /api/chatbot
 ## 📚 API Documentation
 
 ### Auth Endpoints
+
 ```
 POST /api/auth/register - Inscription
 POST /api/auth/login - Connexion
@@ -346,6 +374,7 @@ GET /api/auth/me - Profil courant
 ```
 
 ### Attendance Endpoints
+
 ```
 GET /api/attendance - Lister présences
 POST /api/attendance - Ajouter présence
@@ -353,12 +382,14 @@ PUT /api/attendance - Modifier présence
 ```
 
 ### Chatbot Endpoints
+
 ```
 GET /api/chatbot - Historique messages
 POST /api/chatbot - Envoyer message
 ```
 
 ### Admin Endpoints
+
 ```
 GET /api/admin/stats - Statistiques
 GET /api/admin/users - Lister utilisateurs
@@ -368,13 +399,16 @@ POST /api/admin/schedule/upload - Upload emploi du temps
 ## 🐛 Troubleshooting
 
 ### Erreur: "PhotoUrl is required"
+
 - Assurez-vous d'uploader une photo pour Student/Trainer
 
 ### Erreur: "Failed to access camera"
+
 - Vérifiez les permissions du navigateur
 - HTTPS requis pour caméra en production
 
 ### Erreur: "Database connection failed"
+
 - Vérifiez DATABASE_URL dans .env
 - Exécutez `npm run db:push`
 

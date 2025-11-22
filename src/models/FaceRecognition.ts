@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document } from "mongoose";
 
 export interface IFaceRecognition extends Document {
   studentId: mongoose.Types.ObjectId;
@@ -8,10 +8,16 @@ export interface IFaceRecognition extends Document {
 }
 
 const FaceRecognitionSchema = new Schema<IFaceRecognition>({
-  studentId: { type: Schema.Types.ObjectId, ref: 'Student', required: true, unique: true },
+  studentId: {
+    type: Schema.Types.ObjectId,
+    ref: "Student",
+    required: true,
+    unique: true,
+  },
   embedding: { type: String, required: true },
   registeredAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
 });
 
-export default mongoose.models.FaceRecognition || mongoose.model<IFaceRecognition>('FaceRecognition', FaceRecognitionSchema);
+export default mongoose.models.FaceRecognition ||
+  mongoose.model<IFaceRecognition>("FaceRecognition", FaceRecognitionSchema);

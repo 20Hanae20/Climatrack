@@ -78,13 +78,13 @@ npx prisma db seed
 
 ## 📝 Fichiers Importants
 
-| Fichier | Description |
-|---------|------------|
-| `.env.local` | Variables d'environnement |
-| `prisma/schema.prisma` | Schéma de la BD |
-| `src/middleware.ts` | Protection des routes |
-| `src/lib/auth.ts` | JWT & Cookies |
-| `src/lib/password.ts` | Hachage des mots de passe |
+| Fichier                | Description               |
+| ---------------------- | ------------------------- |
+| `.env.local`           | Variables d'environnement |
+| `prisma/schema.prisma` | Schéma de la BD           |
+| `src/middleware.ts`    | Protection des routes     |
+| `src/lib/auth.ts`      | JWT & Cookies             |
+| `src/lib/password.ts`  | Hachage des mots de passe |
 
 ---
 
@@ -116,13 +116,13 @@ curl -X POST http://localhost:3000/api/admin/schedule/upload
 
 ## 🌐 URLs Principales
 
-| Page | URL |
-|------|-----|
-| Login/Register | http://localhost:3000/auth/login |
-| Dashboard Étudiant | http://localhost:3000/dashboard/student |
-| Dashboard Formateur | http://localhost:3000/dashboard/trainer |
-| Dashboard Admin | http://localhost:3000/dashboard/admin |
-| Chatbot Étudiant | http://localhost:3000/dashboard/student/chatbot |
+| Page                | URL                                             |
+| ------------------- | ----------------------------------------------- |
+| Login/Register      | http://localhost:3000/auth/login                |
+| Dashboard Étudiant  | http://localhost:3000/dashboard/student         |
+| Dashboard Formateur | http://localhost:3000/dashboard/trainer         |
+| Dashboard Admin     | http://localhost:3000/dashboard/admin           |
+| Chatbot Étudiant    | http://localhost:3000/dashboard/student/chatbot |
 
 ---
 

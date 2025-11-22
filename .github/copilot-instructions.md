@@ -20,10 +20,9 @@ Big-picture architecture (what to know)
 
 - Frontend and backend live in the same Next.js repo using App Router. UI pages are under `src/app/*`; API endpoints are under `src/app/api/*` and use `route.ts` files.
 - Authentication: JWTs + HttpOnly cookies. See `src/lib/auth.ts`, `src/lib/password.ts`, and `src/app/api/auth/*` routes.
--- Database: MongoDB is the source of truth and Mongoose is used for models. Set `MONGODB_URI` to your MongoDB connection string. See `src/lib/db.ts` and `src/models`.
+  -- Database: MongoDB is the source of truth and Mongoose is used for models. Set `MONGODB_URI` to your MongoDB connection string. See `src/lib/db.ts` and `src/models`.
 - Real-time / integrations: Socket usage exists in `src/lib/socket.ts` and chatbot component(s) in `src/components/ChatbotComponent.tsx`.
 - Face recognition: UI pages and flows for facial check-in live under `src/app/recognition` and student dashboard pages — camera capture → canvas → API call → attendance record.
-
 
 -- Critical developer workflows (concrete commands)
 
@@ -59,7 +58,7 @@ Examples (where to look)
 
 - Auth endpoints & logic: `src/app/api/auth/*`, `src/lib/auth.ts`, `src/lib/auth-service.ts`
 - Attendance + face flow: `src/app/api/attendance/route.ts`, `src/app/recognition/*`, `src/app/dashboard/student/register-photo` and `src/app/dashboard/*/attendance` pages
--- Mongoose models: `src/models` (look for `User`, `Student`, `Trainer`, `Attendance`, `FaceRecognition`)
+  -- Mongoose models: `src/models` (look for `User`, `Student`, `Trainer`, `Attendance`, `FaceRecognition`)
 - Commands & workflows: `COMMANDS_REFERENCE.md`, `QUICK_START.md`, `IMPLEMENTATION_GUIDE.md` (these contain exact scripts and troubleshooting tips)
 
 What NOT to change without coordination

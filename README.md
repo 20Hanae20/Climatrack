@@ -5,30 +5,35 @@ Une application complète de gestion de présence scolaire avec reconnaissance f
 ## 🚀 Fonctionnalités
 
 ### 🎯 Reconnaissance Faciale
+
 - Identification automatique des étudiants via caméra
 - Seuil de confiance configurable (70-99%)
 - Support des accessoires (lunettes, etc.)
 - Enregistrement automatique de la présence
 
 ### 📊 Tableau de Bord Enseignant
+
 - Gestion des présences en temps réel
 - Statistiques détaillées par cours et étudiant
 - Modification manuelle des statuts
 - Exportation des données (CSV/PDF)
 
 ### 🤖 Chatbot Intelligent
+
 - Interface conversationnelle pour étudiants et enseignants
 - Réponses aux questions sur les présences et emplois du temps
 - Support multilingue (français/anglais)
 - Intégration avec les modèles IA modernes
 
 ### 📈 Rapports et Statistiques
+
 - Rapports de présence par période
 - Statistiques par cours et par étudiant
 - Taux de présence et tendances
 - Exportation en plusieurs formats
 
 ### 🎓 Gestion des Étudiants
+
 - Base de données complète des étudiants
 - Photos et informations personnelles
 - Historique des présences
@@ -72,23 +77,27 @@ src/
 ## 🚀 Installation et Démarrage
 
 1. **Cloner le projet**
+
    ```bash
    git clone <repository-url>
    cd school-management-system
    ```
 
 2. **Installer les dépendances**
+
    ```bash
    npm install
    ```
 
 3. **Configurer la base de données**
+
    ```bash
    export MONGODB_URI="mongodb://localhost:27017/school-management"
    npm run db:seed
    ```
 
 4. **Démarrer le serveur de développement**
+
    ```bash
    npm run dev
    ```
@@ -99,23 +108,27 @@ src/
 ## 📊 Modèle de Données
 
 ### Étudiants (Students)
+
 - Informations personnelles (nom, prénom, email)
 - Photo pour reconnaissance faciale
 - ID étudiant unique
 - Historique des présences
 
 ### Enseignants (Teachers)
+
 - Informations personnelles
 - Matières enseignées
 - Cours assignés
 
 ### Cours (Courses)
+
 - Nom et description
 - Horaire et salle
 - Enseignant responsable
 - Étudiants inscrits
 
 ### Présences (Attendance)
+
 - Statut (Présent, Absent, Retard, Excusé)
 - Heure d'arrivée
 - Méthode d'enregistrement
@@ -124,6 +137,7 @@ src/
 ## 🔧 Configuration
 
 ### Variables d'Environnement
+
 ```env
 MONGODB_URI="mongodb://localhost:27017/school-management"
 NEXTAUTH_SECRET="your-secret-key"
@@ -131,6 +145,7 @@ NEXTAUTH_URL="http://localhost:3000"
 ```
 
 ### Paramètres Configurables
+
 - Langue (Français/Anglais)
 - Fuseau horaire
 - Seuil de confiance reconnaissance faciale
@@ -140,12 +155,14 @@ NEXTAUTH_URL="http://localhost:3000"
 ## 🎯 Utilisation
 
 ### Pour les Enseignants
+
 1. **Tableau de bord**: Consultez les présences en temps réel
 2. **Gestion**: Modifiez manuellement les statuts si nécessaire
 3. **Rapports**: Générez des rapports détaillés
 4. **Chatbot**: Posez des questions sur les statistiques
 
 ### Pour les Étudiants
+
 1. **Reconnaissance faciale**: Présentez-vous devant la caméra
 2. **Chatbot**: Consultez votre présence et emploi du temps
 3. **Historique**: Vos données de présence sont enregistrées
@@ -161,6 +178,7 @@ NEXTAUTH_URL="http://localhost:3000"
 ## 📱 Fonctionnalités Multilingues
 
 L'application supporte:
+
 - Français (par défaut)
 - Anglais
 - Espagnol
@@ -176,12 +194,14 @@ L'application supporte:
 ## 🚀 Déploiement
 
 ### Production
+
 ```bash
 npm run build
 npm start
 ```
 
 ### Docker
+
 ```bash
 docker build -t school-management .
 docker run -p 3000:3000 school-management
